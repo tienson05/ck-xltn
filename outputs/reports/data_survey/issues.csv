@@ -1,0 +1,2 @@
+﻿issue_type,file,details
+full_scale_samples,N\N15.wav,5 samples hit the PCM full-scale rail; possible clipping

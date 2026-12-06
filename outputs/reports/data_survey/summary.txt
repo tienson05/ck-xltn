@@ -1,0 +1,27 @@
+DATASET SURVEY
+==============
+Training directory: Dataset_Train\Dataset_NhanDangTuRoiRac\train
+TextLabels file: Dataset_Train/Dataset_NhanDangTuRoiRac/TextLabels.docx
+Speaker directories: 20
+Speakers: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T
+TextLabels entries: 52
+Discovered WAV files: 1040
+Readable WAV files: 1040
+WAV read errors: 0
+Filename/label mapping valid for readable files: True
+Expected recordings absent: 0
+Duplicate filenames: 0
+Duplicate file contents: 0
+Other issues: 1
+Files per speaker (min/median/max): 52/52/52
+Sample rates (Hz, count): {16000: 1040}
+Channel counts (count): {1: 1040}
+Sample widths (bytes, count): {2: 1040}
+Duration seconds (min/median/max): 0.5625/1.6986/3.1375
+Normalized peak amplitude (min/median/max): 0.092834/0.462814/1.000000
+Normalized RMS amplitude (min/median/max): 0.006962/0.042864/0.079633
+Potential clipping: 5 full-scale samples in 1 WAV file(s)
+Filename rule checked: <speaker-letter><word-number>.wav; trailing number N maps to VC{N:03d}.
+Waveform/spectrogram examples: 3
+
+Detailed files: wav_files.csv, speakers.csv, labels.csv, issues.csv

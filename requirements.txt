@@ -1,0 +1,8 @@
+numpy
+scipy
+soundfile
+scikit-learn
+numba
+matplotlib
+python-docx
+openpyxl
