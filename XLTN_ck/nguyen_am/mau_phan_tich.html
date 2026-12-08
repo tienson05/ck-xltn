@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vì sao mô hình nhận nhầm nguyên âm?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213747;background:#f5f7f6;font:17px/1.55 Inter,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:auto;padding:30px clamp(14px,3vw,44px) 60px}
+header,section{background:white;padding:clamp(18px,3vw,36px);margin-bottom:18px;border:1px solid #d9e3df;border-radius:10px}
+h1,h2{line-height:1.2;letter-spacing:-.025em;margin:0 0 14px}h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.5vw,32px)}
+p{max-width:88ch;margin:12px 0}.lead{font-size:1.13rem}a{color:#006758;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav a{border:1px solid #b9cfc9;border-radius:5px;padding:4px 10px}
+.scroll{overflow:auto;margin:14px 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:7px 14px;text-align:center;border:1px solid #d7e1de;white-space:nowrap}
+th{background:#f2f5f4;color:#263e48}tbody th{text-align:left}td.right{background:#e8f4ef;color:#145646}
+td.wrong{background:#f9e1d2;color:#85350c;font-weight:650}caption{text-align:left;font-weight:600;margin-bottom:6px}
+.audio{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}.audio>div{flex:1 1 280px;background:#f5f8f7;padding:10px 14px;border-radius:6px}
+audio{width:100%;max-width:400px;height:40px;margin:6px 0 0}figure{margin:18px 0}img{width:100%;height:auto}figcaption{font-size:.95rem}
+section{scroll-margin-top:12px}@media print{main{padding:0}section{break-before:page}nav,audio,.download{display:none}}
+</style></head>
+<body><main><header><h1>Vì sao mô hình nhận nhầm nguyên âm?</h1>
+<p class="lead">K = $k đạt <strong>$correct/$total file đúng</strong> trên tập kiểm thử. Có $mistakes file nhận sai ở cấu hình này.</p>
+<nav aria-label="Chọn file nhận sai">$links</nav></header>
+<section id="so-sanh"><h2>Cùng một file khi thay đổi K</h2>$table
+<p>Trong mỗi hàng, tín hiệu và vector MFCC của file giữ nguyên. Thay K làm thay bộ tâm học từ tập huấn luyện.</p></section>
+$sections
+<p>Khoảng cách và hệ số MFCC giải thích quyết định của mô hình. Để quy nguyên nhân cho tiếng ồn, cách phát âm hoặc biên cắt, cần đối chiếu thêm bản thu và mốc phân đoạn do người nghe đánh dấu.</p>
+</main>
+</body></html>
