@@ -5,173 +5,27 @@ import argparse
 import csv
 import json
 import wave
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
 
-VOWELS = ("a", "e", "i", "o", "u")
-FFT_SIZES = (512, 1024, 2048)
-SAMPLE_RATE = 16000
-FRAME_SIZE = 400
-HOP_SIZE = 160
-WINDOW = np.hamming(FRAME_SIZE)
-THRESHOLD_RATIOS = (0.12, 0.08, 0.18, 0.25)
-NORMALIZATIONS = ("none", "l2", "l1")
-TRAIN_DIR = "NguyenAmHuanLuyen-16k"
-TEST_DIR = "NguyenAmKiemThu-16k"
-
-
-@dataclass(frozen=True)
-class Settings:
-    threshold_ratio: float
-    normalization: str
-
-
-@dataclass(frozen=True)
-class Recording:
-    path: Path
-    speaker: str
-    label: int
-
-
-@dataclass(frozen=True)
-class Segmentation:
-    start: int
-    end: int
-    stable_start: int
-    stable_end: int
-    starts: np.ndarray
-    rms: np.ndarray
-    threshold: float
-
-
-def read_wave(path: Path) -> np.ndarray:
-    with wave.open(str(path), "rb") as audio:
-        if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (
-            SAMPLE_RATE, 1, 2
-        ) or audio.getcomptype() != "NONE":
-            raise ValueError(f"{path}: yêu cầu WAV PCM 16-bit, mono, 16 kHz")
-        samples = np.frombuffer(audio.readframes(audio.getnframes()), dtype="<i2")
-    if samples.size < FRAME_SIZE:
-        raise ValueError(f"{path}: cần ít nhất {FRAME_SIZE} mẫu")
-    return samples.astype(np.float64) / 32768
-
-
-def recordings(folder: Path, expected_speakers: int) -> list[Recording]:
-    if not folder.is_dir():
-        raise ValueError(f"Không tìm thấy thư mục dữ liệu: {folder}")
-    speakers = sorted(path for path in folder.iterdir() if path.is_dir())
-    if len(speakers) != expected_speakers:
-        raise ValueError(f"{folder}: cần {expected_speakers} người, có {len(speakers)}")
-    result = []
-    for speaker in speakers:
-        wavs = {path.stem: path for path in speaker.glob("*.wav")}
-        if wavs.keys() != set(VOWELS):
-            raise ValueError(f"{speaker}: yêu cầu đúng năm file a/e/i/o/u.wav")
-        result.extend(Recording(wavs[vowel], speaker.name, label)
-                      for label, vowel in enumerate(VOWELS))
-    return result
-
-
-def frames(samples: np.ndarray) -> np.ndarray:
-    """Use complete frames, with a zero-padded frame for a very short segment."""
-    if samples.size < FRAME_SIZE:
-        samples = np.pad(samples, (0, FRAME_SIZE - samples.size))
-    return np.lib.stride_tricks.sliding_window_view(samples, FRAME_SIZE)[::HOP_SIZE]
-
-
-def segment(samples: np.ndarray, threshold_ratio: float) -> Segmentation:
-    signal_frames = frames(samples)
-    rms = np.sqrt(np.mean(signal_frames ** 2, axis=1))
-    starts = np.arange(len(rms)) * HOP_SIZE
-    peak = int(np.argmax(rms))
-    if rms[peak] < 1e-5:
-        raise ValueError("tín hiệu hầu như im lặng")
-    noise_floor = float(np.quantile(rms, 0.20))
-    threshold = noise_floor + threshold_ratio * (rms[peak] - noise_floor)
-    active = np.flatnonzero(rms >= threshold)
-
-    # Join brief dips of up to three inactive frames and keep the region
-    # containing the maximum RMS. This excludes isolated noise at either end.
-    runs = np.split(active, np.flatnonzero(np.diff(active) > 4) + 1)
-    run = next(group for group in runs if group[0] <= peak <= group[-1])
-    start = int(starts[run[0]])
-    end = min(int(starts[run[-1]]) + FRAME_SIZE, samples.size)
-    first_third = start + (end - start) // 3
-    second_third = start + 2 * (end - start) // 3
-    return Segmentation(start, end, first_third, second_third, starts, rms, threshold)
-
-
-def spectrum_frames(samples: np.ndarray, region: Segmentation) -> np.ndarray:
-    selected = frames(samples[region.stable_start:region.stable_end])
-    return (selected - selected.mean(axis=1, keepdims=True)) * WINDOW
-
-
-def mean_spectrum(windowed: np.ndarray, n_fft: int) -> np.ndarray:
-    return np.abs(np.fft.fft(windowed, n=n_fft, axis=1)).mean(axis=0)
-
-
-def normalize(vectors: np.ndarray, mode: str) -> np.ndarray:
-    if mode == "none":
-        return vectors
-    order = {"l1": 1, "l2": 2}[mode]
-    norm = np.linalg.norm(vectors, ord=order, axis=-1, keepdims=True)
-    return np.divide(vectors, norm, out=np.zeros_like(vectors), where=norm > 0)
-
-
-def distances(vectors: np.ndarray, templates: np.ndarray) -> np.ndarray:
-    return np.linalg.norm(vectors[..., None, :] - templates, axis=-1)
-
-
-def dataset_spectra(
-    samples: list[np.ndarray], ratio: float, entries: list[Recording]
-) -> dict[int, np.ndarray]:
-    windowed = []
-    for signal, entry in zip(samples, entries, strict=True):
-        try:
-            windowed.append(spectrum_frames(signal, segment(signal, ratio)))
-        except ValueError as error:
-            raise ValueError(f"{entry.path}: {error}") from error
-    return {
-        size: np.stack([mean_spectrum(data, size) for data in windowed])
-        for size in FFT_SIZES
-    }
-
-
-def leave_one_speaker_out(vectors: np.ndarray) -> int:
-    """Vectors are ordered by speaker, then by vowel, with one file per pair."""
-    by_speaker = vectors.reshape(-1, len(VOWELS), vectors.shape[-1])
-    templates = (by_speaker.sum(axis=0) - by_speaker) / (len(by_speaker) - 1)
-    labels = distances(by_speaker, templates[:, None, :, :]).argmin(axis=-1)
-    return int(np.sum(labels == np.arange(len(VOWELS))))
-
-
-def select_settings(
-    samples: list[np.ndarray], train: list[Recording], normalizations: tuple[str, ...]
-) -> tuple[Settings, dict[int, np.ndarray], list[dict]]:
-    best_correct = -1
-    validation = []
-    for ratio in THRESHOLD_RATIOS:
-        spectra = dataset_spectra(samples, ratio, train)
-        for normalization in normalizations:
-            correct = {
-                size: leave_one_speaker_out(normalize(matrix, normalization))
-                for size, matrix in spectra.items()
-            }
-            score = sum(correct.values())
-            validation.append({
-                "threshold_ratio": ratio,
-                "normalization": normalization,
-                **{f"correct_{size}": count for size, count in correct.items()},
-                "total_correct": score,
-                "total_trials": len(train) * len(FFT_SIZES),
-            })
-            if score > best_correct:
-                best_correct = score
-                best_settings = Settings(ratio, normalization)
-                best_spectra = spectra
-    return best_settings, best_spectra, validation
+from .audio import (
+    FFT_SIZES,
+    FRAME_SIZE,
+    HOP_SIZE,
+    SAMPLE_RATE,
+    TRAIN_DIR,
+    VOWELS,
+    dataset_spectra,
+    load_splits,
+    mean_spectrum,
+    read_wave,
+    recordings,
+    segment,
+    spectrum_frames,
+)
+from .model import NORMALIZATIONS, THRESHOLD_RATIOS, distances, normalize, select_settings
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -179,6 +33,53 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
+
+
+def preprocess(root: Path, output: Path, ratio: float) -> None:
+    from . import plots
+
+    train, test = load_splits(root)
+    rows = []
+    for split, entries in (("train", train), ("test", test)):
+        for record in entries:
+            signal = read_wave(record.path)
+            try:
+                region = segment(signal, ratio)
+            except ValueError as error:
+                raise ValueError(f"{record.path}: {error}") from error
+            rows.append({
+                "split": split,
+                "file": record.path.relative_to(root).as_posix(),
+                "speaker": record.speaker,
+                "vowel": VOWELS[record.label],
+                "duration_s": len(signal) / SAMPLE_RATE,
+                "start_s": region.start / SAMPLE_RATE,
+                "end_s": region.end / SAMPLE_RATE,
+                "stable_start_s": region.stable_start / SAMPLE_RATE,
+                "stable_end_s": region.stable_end / SAMPLE_RATE,
+                "threshold_rms": region.threshold,
+            })
+    output.mkdir(parents=True, exist_ok=True)
+    write_csv(output / "segment_stats.csv", rows)
+    demo = train[0]
+    signal = read_wave(demo.path)
+    plots.segmentation(output / "segmentation.svg", signal, segment(signal, ratio),
+                       SAMPLE_RATE, f"{demo.speaker}/{demo.path.name}")
+    print(f"Phân đoạn {len(train)} file train và {len(test)} file test. Kết quả: {output.resolve()}")
+
+
+def validate(root: Path, output: Path) -> None:
+    train = recordings(root / TRAIN_DIR, 28)
+    settings, _, trials = select_settings(
+        [read_wave(record.path) for record in train], train, NORMALIZATIONS
+    )
+    output.mkdir(parents=True, exist_ok=True)
+    write_csv(output / "validation.csv", trials)
+    (output / "validation_settings.json").write_text(
+        json.dumps(asdict(settings), indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"Ngưỡng tương đối {settings.threshold_ratio:g}, chuẩn hóa {settings.normalization}. "
+          f"Kết quả: {output.resolve()}")
 
 
 def matrix_summary(matrix: np.ndarray) -> dict:
@@ -199,13 +100,8 @@ def matrix_summary(matrix: np.ndarray) -> dict:
     }
 
 
-def evaluate(root: Path, output: Path, normalizations: tuple[str, ...]) -> None:
-    train = recordings(root / TRAIN_DIR, 28)
-    test = recordings(root / TEST_DIR, 14)
-    overlap = {record.speaker for record in train} & {record.speaker for record in test}
-    if overlap:
-        raise ValueError(f"Hai tập trùng mã người nói: {', '.join(sorted(overlap))}")
-
+def evaluate(root: Path, output: Path, model_output: Path, normalizations: tuple[str, ...]) -> None:
+    train, test = load_splits(root)
     train_samples = [read_wave(record.path) for record in train]
     settings, train_spectra, validation = select_settings(train_samples, train, normalizations)
     print(f"Tham số từ train: ngưỡng tương đối {settings.threshold_ratio:g}, "
@@ -281,13 +177,15 @@ def evaluate(root: Path, output: Path, normalizations: tuple[str, ...]) -> None:
         {"actual": vowel, **dict(zip(VOWELS, row))}
         for vowel, row in zip(VOWELS, matrix.tolist(), strict=True)
     ])
-    np.savez_compressed(
-        output / "model.npz",
-        best_n_fft=best_size,
-        threshold_ratio=settings.threshold_ratio,
-        normalization=settings.normalization,
-        **{f"templates_{size}": data for size, data in templates_by_size.items()},
-    )
+    model_output.parent.mkdir(parents=True, exist_ok=True)
+    with model_output.open("wb") as model_file:
+        np.savez_compressed(
+            model_file,
+            best_n_fft=best_size,
+            threshold_ratio=settings.threshold_ratio,
+            normalization=settings.normalization,
+            **{f"templates_{size}": data for size, data in templates_by_size.items()},
+        )
     (output / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -340,9 +238,18 @@ def predict(path: Path, model: Path, n_fft: int | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    preparation = commands.add_parser("preprocess", help="kiểm tra dữ liệu và xuất phân đoạn")
+    preparation.add_argument("--dataset", type=Path, required=True)
+    preparation.add_argument("--output", type=Path, default=Path("results/bt1/preprocess"))
+    preparation.add_argument("--threshold-ratio", type=float, choices=THRESHOLD_RATIOS,
+                             default=THRESHOLD_RATIOS[0])
+    validation = commands.add_parser("validate", help="chọn thông số trên tập huấn luyện")
+    validation.add_argument("--dataset", type=Path, required=True)
+    validation.add_argument("--output", type=Path, default=Path("results/bt1/validation"))
     evaluation = commands.add_parser("evaluate", help="huấn luyện và kiểm thử ba cấu hình")
     evaluation.add_argument("--dataset", type=Path, required=True, help="thư mục Dataset_vowels")
     evaluation.add_argument("--output", type=Path, help="thư mục lưu kết quả")
+    evaluation.add_argument("--model-output", type=Path, help="đường dẫn lưu mô hình NPZ")
     evaluation.add_argument("--baseline", action="store_true", help="dùng phổ FFT chưa chuẩn hóa")
     single = commands.add_parser("predict", help="nhận dạng một file WAV")
     single.add_argument("file", type=Path)
@@ -350,10 +257,15 @@ def main() -> None:
     single.add_argument("--n-fft", type=int, choices=FFT_SIZES)
     args = parser.parse_args()
     try:
-        if args.command == "evaluate":
+        if args.command == "preprocess":
+            preprocess(args.dataset, args.output, args.threshold_ratio)
+        elif args.command == "validate":
+            validate(args.dataset, args.output)
+        elif args.command == "evaluate":
             modes = ("none",) if args.baseline else NORMALIZATIONS
             default_output = Path("results/bt1-baseline" if args.baseline else "results/bt1")
-            evaluate(args.dataset, args.output or default_output, modes)
+            output = args.output or default_output
+            evaluate(args.dataset, output, args.model_output or output / "model.npz", modes)
         else:
             predict(args.file, args.model, args.n_fft)
     except (OSError, ValueError, wave.Error) as error:
