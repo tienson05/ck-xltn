@@ -1,0 +1,5 @@
+threshold_ratio,normalization,correct_512,correct_1024,correct_2048,total_correct,total_trials
+0.12,none,98,98,98,294,420
+0.08,none,98,98,98,294,420
+0.18,none,98,98,98,294,420
+0.25,none,97,97,97,291,420

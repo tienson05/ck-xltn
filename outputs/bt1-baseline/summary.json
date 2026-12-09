@@ -1,0 +1,110 @@
+{
+  "settings": {
+    "threshold_ratio": 0.12,
+    "normalization": "none"
+  },
+  "sample_rate": 16000,
+  "frame_samples": 400,
+  "hop_samples": 160,
+  "train_speakers": 28,
+  "test_speakers": 14,
+  "scores": [
+    {
+      "n_fft": 512,
+      "correct": 57,
+      "total": 70,
+      "accuracy_percent": 81.428571
+    },
+    {
+      "n_fft": 1024,
+      "correct": 57,
+      "total": 70,
+      "accuracy_percent": 81.428571
+    },
+    {
+      "n_fft": 2048,
+      "correct": 57,
+      "total": 70,
+      "accuracy_percent": 81.428571
+    }
+  ],
+  "best_n_fft": 512,
+  "tied_best_n_fft": [
+    512,
+    1024,
+    2048
+  ],
+  "vowels": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "confusion_matrix": [
+    [
+      13,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      12,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      13,
+      0,
+      1
+    ],
+    [
+      2,
+      2,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      5,
+      0,
+      9
+    ]
+  ],
+  "most_correct": [
+    "a",
+    "i"
+  ],
+  "most_correct_count": 13,
+  "most_errors": [
+    "u"
+  ],
+  "most_errors_count": 5,
+  "most_confused": [
+    {
+      "actual": "u",
+      "predicted": "i",
+      "count": 5
+    }
+  ],
+  "error_example": {
+    "n_fft": 512,
+    "file": "NguyenAmKiemThu-16k/32MTP/u.wav",
+    "speaker": "32MTP",
+    "actual": "u",
+    "predicted": "i",
+    "result": "Sai",
+    "distance_a": 21.469787607672156,
+    "distance_e": 17.38347228667947,
+    "distance_i": 10.062434144257967,
+    "distance_o": 24.04182139198557,
+    "distance_u": 10.168930255870515
+  }
+}
