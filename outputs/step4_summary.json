@@ -1,0 +1,20 @@
+{
+  "params": {
+    "N_MFCC": 39,
+    "nStates": 4,
+    "nMixes": 3,
+    "cv_accuracy": 94.29
+  },
+  "test_accuracy": 95.71,
+  "n_correct": 67,
+  "n_test": 70,
+  "per_vowel_accuracy": {
+    "a": 85.71,
+    "e": 100.0,
+    "i": 92.86,
+    "o": 100.0,
+    "u": 100.0
+  },
+  "most_correct": "/e/, /o/, /u/",
+  "most_misrecognized": "/a/"
+}
