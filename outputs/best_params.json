@@ -1,0 +1,6 @@
+{
+  "N_MFCC": 39,
+  "nStates": 4,
+  "nMixes": 3,
+  "cv_accuracy": 94.29
+}
