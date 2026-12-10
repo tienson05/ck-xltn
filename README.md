@@ -37,7 +37,7 @@ XLTN_ck/
 
 **Dữ liệu huấn luyện** nằm trong `du_lieu/NguyenAmHuanLuyen-16k/`, gồm **28 người nói và 140 file**. Các vector MFCC cấp khung của tập này được dùng để học các tâm K-means làm dữ liệu tham chiếu khi nhận dạng.
 
-Bản trên GitHub chứa mã nguồn. Sau khi clone, mở thư mục `XLTN_ck` rồi giải nén hai ZIP của môn học vào `du_lieu/` theo bảng dưới đây, hoặc truyền trực tiếp hai đường dẫn ZIP qua `--train` và `--test`. Chương trình tạo các báo cáo, bảng và hình trong `ket_qua/` khi chạy xong.
+Kho GitHub chứa mã nguồn, hai tập WAV trong `du_lieu/` và các kết quả đã xuất trong `ket_qua/`. Sau khi clone, mở thư mục `XLTN_ck` để chạy chương trình hoặc xem báo cáo có sẵn. Khi sử dụng bộ dữ liệu khác, có thể giải nén vào các thư mục theo bảng dưới đây hoặc truyền trực tiếp hai đường dẫn ZIP qua `--train` và `--test`. Chương trình cập nhật báo cáo, bảng và hình trong `ket_qua/` khi chạy xong.
 
 | Tập | Vai trò | Thư mục mặc định | Người nói | File WAV | File mỗi nguyên âm |
 |---|---|---|---:|---:|---:|
@@ -178,7 +178,6 @@ Các hình dưới đây được xuất riêng trong quá trình chuẩn bị b
 | [Trích MFCC của 02FVA/a.wav](XLTN_ck/ket_qua/hinh/mfcc_02FVA/trich_mfcc_02FVA_a.png) | Tín hiệu sau chuẩn hóa RMS và ma trận MFCC 12 × 13 |
 | [So khớp 32MTP/a.wav, K = 4](XLTN_ck/ket_qua/hinh/nhan_dang/so_khop_32MTP_a_K4.png) | Đủ 20 khoảng cách, tâm gần nhất và nhãn dự đoán |
 | [Kết quả từng file đúng và sai](XLTN_ck/ket_qua/hinh/phan_tich_loi/ket_qua_tung_file_dung_sai.png) | Ba ví dụ đúng và toàn bộ ba file sai ở K = 4, kèm dự đoán của cả bốn K |
-| [Khoảng cách của ba file sai](XLTN_ck/ket_qua/hinh/phan_tich_loi/phan_tich_khoang_cach_ba_loi_K4.png) | So sánh khoảng cách đến tâm gần nhất của từng nguyên âm trên đủ 13 chiều |
 
 ## 5. Kết quả đã hoàn thành theo yêu cầu bài
 
