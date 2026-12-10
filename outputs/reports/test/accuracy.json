@@ -1,0 +1,11 @@
+{
+  "model_dir": "models\\final",
+  "input_path": "Dataset_Train\\Dataset_NhanDangTuRoiRac\\test",
+  "utterances": 208,
+  "correct": 202,
+  "accuracy_percent": 97.11538461538461,
+  "label_source": "word number in WAV filename",
+  "prediction_csv": "outputs\\reports\\test\\final_predictions.csv",
+  "evaluation_csv": "outputs\\reports\\test\\evaluation_predictions.csv",
+  "confusion_matrix_csv": "outputs\\reports\\test\\confusion_matrix.csv"
+}

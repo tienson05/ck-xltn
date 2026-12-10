@@ -1,0 +1,77 @@
+{
+  "evaluation_type": "speaker-grouped 5-fold cross-validation (out-of-fold)",
+  "is_test_result": false,
+  "validation_samples": 1040,
+  "correct": 797,
+  "incorrect": 243,
+  "accuracy_mean_percent": 76.63461538461539,
+  "accuracy_std_percent": 12.222322615540108,
+  "N_MFCC": 39,
+  "nStates": 11,
+  "nMixes": 1,
+  "folds": [
+    {
+      "fold": 1,
+      "validation_speakers": [
+        "E",
+        "J",
+        "O",
+        "T"
+      ],
+      "correct": 170,
+      "total": 208,
+      "accuracy_percent": 81.73076923076923
+    },
+    {
+      "fold": 2,
+      "validation_speakers": [
+        "D",
+        "I",
+        "N",
+        "S"
+      ],
+      "correct": 119,
+      "total": 208,
+      "accuracy_percent": 57.21153846153846
+    },
+    {
+      "fold": 3,
+      "validation_speakers": [
+        "C",
+        "H",
+        "M",
+        "R"
+      ],
+      "correct": 151,
+      "total": 208,
+      "accuracy_percent": 72.59615384615384
+    },
+    {
+      "fold": 4,
+      "validation_speakers": [
+        "B",
+        "G",
+        "L",
+        "Q"
+      ],
+      "correct": 174,
+      "total": 208,
+      "accuracy_percent": 83.65384615384616
+    },
+    {
+      "fold": 5,
+      "validation_speakers": [
+        "A",
+        "F",
+        "K",
+        "P"
+      ],
+      "correct": 183,
+      "total": 208,
+      "accuracy_percent": 87.98076923076923
+    }
+  ],
+  "confusion_matrix_csv": "validation_confusion_matrix.csv",
+  "predictions_csv": "validation_predictions.csv",
+  "test_dataset_available": false
+}

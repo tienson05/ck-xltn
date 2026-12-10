@@ -77,6 +77,5 @@ class FeatureExtractionTests(unittest.TestCase):
         self.assertAlmostEqual(emphasized[0], signal[0])
         self.assertTrue(np.isfinite(emphasized).all())
 
-
 if __name__ == "__main__":
     unittest.main()

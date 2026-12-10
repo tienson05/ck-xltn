@@ -1,0 +1,19 @@
+BT4 — VALIDATION RESULTS (NOT TEST RESULTS)
+================================================
+Features: N_MFCC=39 (13 static + 13 Delta + 13 Delta-Delta)
+Selected model: nStates=11, nMixes=1
+Speaker-grouped folds: 5
+Out-of-fold accuracy: 797/1040 = 76.63% (std 12.22 percentage points)
+Misclassified: 243
+
+Fold results:
+  Fold 1: 81.73% (170/208), validation speakers E, J, O, T
+  Fold 2: 57.21% (119/208), validation speakers D, I, N, S
+  Fold 3: 72.60% (151/208), validation speakers C, H, M, R
+  Fold 4: 83.65% (174/208), validation speakers B, G, L, Q
+  Fold 5: 87.98% (183/208), validation speakers A, F, K, P
+
+These are validation results, not Dataset_Test results.
+Dataset_Test is not available; test accuracy and test confusion matrix have not been computed.
+After the teacher provides test WAVs, run:
+  py -3.11 -m src.final_evaluation --test-dir path/to/Dataset_Test

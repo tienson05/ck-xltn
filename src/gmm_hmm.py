@@ -83,6 +83,12 @@ class TrainingMonitor:
 class GaussianMixtureHMM:
     """Diagonal-covariance GMM-HMM with self/next-state transitions."""
 
+    def __setstate__(self, state):
+        """Load older pickles using the historical any-state termination rule."""
+        self.__dict__.update(state)
+        if "terminal_state_only" not in state:
+            self.terminal_state_only = False
+
     def __init__(
         self,
         n_states,
@@ -93,6 +99,7 @@ class GaussianMixtureHMM:
         var_floor=1e-3,
         random_state=42,
         transition_prior=1e-3,
+        terminal_state_only=False,
     ):
         if n_states < 1 or n_mixes < 1 or n_features < 1:
             raise ValueError("n_states, n_mixes, and n_features must be positive")
@@ -106,6 +113,7 @@ class GaussianMixtureHMM:
         self.tol = float(tol)
         self.var_floor = float(var_floor)
         self.transition_prior = float(transition_prior)
+        self.terminal_state_only = bool(terminal_state_only)
         self.random_state = random_state
         self.startprob_ = np.zeros(self.n_states, dtype=np.float64)
         self.startprob_[0] = 1.0
@@ -203,16 +211,24 @@ class GaussianMixtureHMM:
             log_start = np.log(self.startprob_)
 
         alpha = _forward_recursion(log_emissions, log_transitions, log_start)
-        return float(logsumexp(alpha[-1])), alpha
+        log_likelihood = (
+            alpha[-1, -1]
+            if self.terminal_state_only
+            else logsumexp(alpha[-1])
+        )
+        return float(log_likelihood), alpha
 
     def score(self, observations):
         """Return log P(O|model), matching the common HMM scoring interface."""
         return self.forward(observations)[0]
 
     def _backward(self, log_emissions):
-        return _backward_recursion(
+        beta = _backward_recursion(
             log_emissions, self._log_transition_matrix()
         )
+        if self.terminal_state_only:
+            beta[-1, :-1] = -np.inf
+        return beta
 
     def predict(self, observations):
         """Return the maximum-probability state at each frame using Viterbi."""
@@ -230,7 +246,11 @@ class GaussianMixtureHMM:
             log_emissions, log_transitions, log_start
         )
 
-        final_state = int(np.argmax(delta[-1]))
+        final_state = (
+            self.n_states - 1
+            if self.terminal_state_only
+            else int(np.argmax(delta[-1]))
+        )
         best_score = float(delta[-1, final_state])
         states = np.empty(len(sequence), dtype=np.int64)
         states[-1] = final_state
@@ -247,8 +267,14 @@ class GaussianMixtureHMM:
 
         alpha = _forward_recursion(log_emissions, log_transitions, log_start)
 
-        log_likelihood = float(logsumexp(alpha[-1]))
+        log_likelihood = float(
+            alpha[-1, -1]
+            if self.terminal_state_only
+            else logsumexp(alpha[-1])
+        )
         beta = _backward_recursion(log_emissions, log_transitions)
+        if self.terminal_state_only:
+            beta[-1, :-1] = -np.inf
         log_gamma = alpha + beta - log_likelihood
         gamma = np.exp(log_gamma)
         gamma = np.nan_to_num(gamma, nan=0.0, posinf=0.0, neginf=0.0)

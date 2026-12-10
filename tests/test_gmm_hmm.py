@@ -1,4 +1,5 @@
 import itertools
+import pickle
 import unittest
 
 import numpy as np
@@ -63,6 +64,31 @@ class GaussianMixtureHMMTests(unittest.TestCase):
         self.assertTrue(np.all(np.diff(states) <= 1))
         self.assertTrue(np.isfinite(score))
 
+    def test_terminal_state_only_requires_complete_word_state_path(self):
+        observations = np.vstack(
+            (
+                self.rng.normal(-2, 0.2, size=(5, 2)),
+                self.rng.normal(0, 0.2, size=(5, 2)),
+                self.rng.normal(2, 0.2, size=(5, 2)),
+            )
+        )
+        model = GaussianMixtureHMM(
+            n_states=3,
+            n_mixes=1,
+            n_features=2,
+            max_iter=5,
+            random_state=8,
+            terminal_state_only=True,
+        ).fit([observations])
+        states, _ = model.decode(observations)
+
+        self.assertEqual(states[0], 0)
+        self.assertEqual(states[-1], model.n_states - 1)
+        self.assertTrue(np.all(np.diff(states) >= 0))
+        self.assertTrue(np.all(np.diff(states) <= 1))
+        self.assertTrue(np.isfinite(model.score(observations)))
+        self.assertTrue(np.all(np.isfinite(model.monitor_.history)))
+
     def test_baum_welch_updates_valid_gmm_and_transitions(self):
         sequences = []
         for _ in range(5):
@@ -105,6 +131,19 @@ class GaussianMixtureHMMTests(unittest.TestCase):
         self.assertEqual(states.tolist(), [0])
         self.assertEqual(model.transmat_.tolist(), [[1.0]])
         self.assertTrue(np.isfinite(model.score(observations)))
+
+    def test_legacy_pickle_defaults_to_any_state_termination(self):
+        observations = self.rng.normal(size=(6, 2))
+        model = GaussianMixtureHMM(
+            n_states=2, n_mixes=1, n_features=2, max_iter=2, random_state=17
+        ).fit([observations])
+        del model.terminal_state_only
+
+        restored = pickle.loads(pickle.dumps(model))
+
+        self.assertFalse(restored.terminal_state_only)
+        self.assertTrue(np.isfinite(restored.score(observations)))
+        self.assertTrue(np.isfinite(restored.decode(observations)[1]))
 
     def test_non_finite_observations_are_rejected(self):
         model = GaussianMixtureHMM(n_states=1, n_mixes=1, n_features=2)

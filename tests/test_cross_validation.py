@@ -92,6 +92,22 @@ class CrossValidationTests(unittest.TestCase):
             set(result["train_speakers"]) & set(result["validation_speakers"])
         )
 
+    def test_cv_rejects_missing_speaker_word_pair_before_training(self):
+        sequences, labels = make_dataset()
+        sequences[-1] = (sequences[-1][0], "VC001", sequences[-1][2])
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            with self.assertRaisesRegex(ValueError, "Duplicate sequence"):
+                run_cross_validation(
+                    sequences,
+                    labels,
+                    output_dir=temporary_directory,
+                    states=(2,),
+                    mixes=(1,),
+                    max_iter=2,
+                    seed=9,
+                    workers=1,
+                )
+
     def test_cv_outputs_checkpoint_csv_xlsx_json_and_plot(self):
         sequences, labels = make_dataset()
         with tempfile.TemporaryDirectory() as temporary_directory:

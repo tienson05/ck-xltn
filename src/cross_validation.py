@@ -18,7 +18,10 @@ import numpy as np
 from sklearn.model_selection import GroupKFold
 
 from src import preprocessing
-from src.model_training import load_training_sequences
+from src.model_training import (
+    load_training_sequences,
+    validate_training_sequences,
+)
 from src.speech_hmm import find_audio_files, label_id_for_file, load_labels
 from src.hmm import HiddenMarkovModel
 
@@ -207,6 +210,7 @@ def _train_fold_models(
     tol,
     var_floor,
     seed,
+    terminal_state_only=False,
 ):
     models = {}
     for label_id in label_ids:
@@ -228,6 +232,7 @@ def _train_fold_models(
             tol=tol,
             var_floor=var_floor,
             random_state=seed,
+            terminal_state_only=terminal_state_only,
         )
         model.fit(observations)
         if not model.monitor_.history or not all(
@@ -251,6 +256,7 @@ def evaluate_fold(
     tol=1e-3,
     var_floor=1e-3,
     seed=42,
+    terminal_state_only=False,
 ):
     train_sequences = [sequences[index] for index in train_indices]
     validation_sequences = [sequences[index] for index in validation_indices]
@@ -270,6 +276,7 @@ def evaluate_fold(
         tol,
         var_floor,
         seed,
+        terminal_state_only,
     )
     correct = 0
     predictions = []
@@ -327,6 +334,7 @@ def run_cross_validation(
             f"Expected 20 sequences per each of {len(labels)} labels; "
             f"found {len(sequences)} total sequences"
         )
+    validate_training_sequences(sequences, list(labels), expected_speakers=20)
     for _, label_id, features in sequences:
         if features.ndim != 2 or features.shape[1] != N_MFCC:
             raise ValueError(f"{label_id} features must have shape (T, {N_MFCC})")
