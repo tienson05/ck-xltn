@@ -21,7 +21,6 @@ class Recording:
     audio: np.ndarray
     segment: Segment
     mfcc: np.ndarray
-    wav_bytes: bytes = b""
 
 
 def wav_entries(source: Path):
@@ -39,7 +38,7 @@ def wav_entries(source: Path):
         raise ValueError(f"Không tìm thấy thư mục hoặc ZIP dữ liệu: {source}")
 
 
-def read_dataset(source: Path, *, keep_wav: bool = False) -> list[Recording]:
+def read_dataset(source: Path) -> list[Recording]:
     recordings = []
     labels_by_speaker = {}
     for name, data in wav_entries(source):
@@ -63,7 +62,7 @@ def read_dataset(source: Path, *, keep_wav: bool = False) -> list[Recording]:
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
         recordings.append(Recording(f"{speaker}/{path.name}", speaker, vowel,
-                                    audio, segment, frames, data if keep_wav else b""))
+                                    audio, segment, frames))
     if not recordings:
         raise ValueError(f"Không tìm thấy file WAV trong {source}")
     for speaker, labels in labels_by_speaker.items():

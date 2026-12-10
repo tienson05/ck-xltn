@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 def run(train_path: Path, test_path: Path, output: Path) -> None:
     # Đọc WAV, tách khoảng lặng và trích MFCC cho cả hai tập.
     train = read_dataset(train_path)
-    test = read_dataset(test_path, keep_wav=True)
+    test = read_dataset(test_path)
     train_speakers = {r.speaker for r in train}
     test_speakers = {r.speaker for r in test}
     overlap = train_speakers & test_speakers

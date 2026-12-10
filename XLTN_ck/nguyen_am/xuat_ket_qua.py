@@ -5,12 +5,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .cau_hinh import N_MFCC, SAMPLE_RATE, VOWELS
-from .bao_cao_loi import write_error_report
+from .cau_hinh import N_MFCC, SAMPLE_RATE, SEGMENTATION_SPEAKER, VOWELS
 from .danh_gia import Evaluation
-from .do_thi import plot_results, vn
-from .do_thi_loi import plot_error_distances
-from .phan_tich_loi import analyze
+from .do_thi import plot_results, plot_vowel_projection, vn
 
 
 def write_csv(path: Path, header, rows) -> None:
@@ -20,7 +17,8 @@ def write_csv(path: Path, header, rows) -> None:
         writer.writerows(rows)
 
 
-def write_report(out, train, test, correct, best_k, matrix, example) -> None:
+def write_report(out, train, test, correct, best_k, matrix, example,
+                 *, example_dataset="kiểm thử") -> None:
     total = len(test)
     seg = example.segment
     diag = matrix.diagonal()
@@ -29,6 +27,8 @@ def write_report(out, train, test, correct, best_k, matrix, example) -> None:
     errors = off_diag.sum(axis=1)
     best_labels = ", ".join(f"/{v}/" for v, n in zip(VOWELS, diag) if n == diag.max())
     winners = ", ".join(str(k) for k in correct if correct[k] == correct[best_k])
+    median_c2 = {v: np.median([r.mfcc[:, 2].mean() for r in train if r.vowel == v])
+                 for v in ("a", "u")}
 
     lines = [
         "# Kết quả nhận dạng năm nguyên âm bằng MFCC",
@@ -36,12 +36,12 @@ def write_report(out, train, test, correct, best_k, matrix, example) -> None:
         f"Tập huấn luyện gồm {len(train)} file của {len({r.speaker for r in train})} người. "
         f"Tập kiểm thử gồm {total} file của {len({r.speaker for r in test})} người khác.",
         "",
-        "Để nghe file nhận sai, nghe một file cùng nguyên âm nhận đúng và xem hệ số MFCC "
-        "nào ảnh hưởng đến quyết định, mở [báo cáo phân tích lỗi](phan_tich_loi.html).",
-        "",
         "## Từ tín hiệu đến vector MFCC",
         "",
-        f"Với file kiểm thử `{example.file}`, vùng nguyên âm nằm từ "
+        f"Hình phân đoạn minh họa người nói `{example.speaker}` thuộc tập {example_dataset}. "
+        "Cùng quy trình được áp dụng cho cả tập huấn luyện và tập kiểm thử.",
+        "",
+        f"Với file {example_dataset} `{example.file}`, vùng nguyên âm nằm từ "
         f"{vn(seg.start / SAMPLE_RATE, 3)} đến {vn(seg.end / SAMPLE_RATE, 3)} s. "
         f"Một phần ba giữa nằm từ {vn(seg.stable_start / SAMPLE_RATE, 3)} đến "
         f"{vn(seg.stable_end / SAMPLE_RATE, 3)} s và cho {len(example.mfcc)} khung MFCC.",
@@ -66,6 +66,18 @@ def write_report(out, train, test, correct, best_k, matrix, example) -> None:
         "",
         "![Các khung và tâm cụm của nguyên âm a](hinh/05_cum_kmeans.png)",
         "",
+        "## Năm nguyên âm có tách nhau trên hai hệ số MFCC?",
+        "",
+        f"Ô trái có {len(train)} vector file huấn luyện và {len(VOWELS)*best_k} tâm học từ các khung "
+        f"ổn định. Ô phải có {total} vector file kiểm thử. Mỗi điểm nhỏ là một file, màu và ký hiệu "
+        "chỉ nhãn thật. Hai ô dùng cùng tỷ lệ trục C1 và C2.",
+        "",
+        "![Phân bố năm nguyên âm theo C1 và C2 trên hai tập](hinh/07_nguyen_am_c1_c2.png)",
+        "",
+        f"Trong tập huấn luyện, trung vị C2 của /a/ là {vn(median_c2['a'], 1)} và của /u/ là "
+        f"{vn(median_c2['u'], 1)}. Các điểm khác nhãn ở gần nhau có C1 và C2 tương tự. "
+        "Vòng tròn đánh số chỉ lỗi của bộ nhận dạng khi so khớp đủ 13 hệ số.",
+        "",
         "## Độ chính xác trên tập kiểm thử",
         "",
         "| N_MFCC | K | Số tâm | Đúng | Sai | Độ chính xác |",
@@ -87,6 +99,11 @@ def write_report(out, train, test, correct, best_k, matrix, example) -> None:
         "",
         "![Ma trận nhầm lẫn và số lỗi theo nguyên âm](hinh/04_ma_tran_nham_lan.png)",
         "",
+        "Màu vàng đánh dấu các ô nhận đúng nhiều nhất. Hình dưới biểu diễn tỷ lệ nhận đúng "
+        "trên số file có nhãn thật của từng nguyên âm, kèm số file đúng trên tổng số file.",
+        "",
+        "![Độ chính xác theo từng nguyên âm](hinh/06_do_chinh_xac_tung_nguyen_am.png)",
+        "",
         f"- Nhận dạng đúng nhiều nhất gồm **{best_labels}**, đạt {diag.max()} file mỗi nguyên âm.",
     ]
     if off_diag.max():
@@ -99,9 +116,7 @@ def write_report(out, train, test, correct, best_k, matrix, example) -> None:
                   f"{off_diag.max()} file mỗi cặp."]
     else:
         lines.append("- Tất cả các file kiểm thử đều được nhận dạng đúng.")
-    lines += ["", "![Khoảng cách đến tâm của nhãn thật và nhãn dự đoán](hinh/06_khoang_cach_loi.png)",
-              "", "So sánh từng nhãn trong [bảng khoảng cách](bang/khoang_cach.csv). "
-              "Đối chiếu từng dự đoán trong [bảng kết quả từng file](bang/du_doan.csv)."]
+    lines += ["", "Đối chiếu từng dự đoán trong [bảng kết quả từng file](bang/du_doan.csv)."]
     (out / "bao_cao.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -130,13 +145,17 @@ def export_results(out: Path, train, test, vectors, evaluation: Evaluation, fram
     write_csv(tables / "vector_mfcc.csv", ["nguyen_am", *[f"C{i}" for i in range(N_MFCC)]],
               [[v, *vectors[v]] for v in VOWELS])
 
-    example = test[0]
-    centers_a = models[evaluation.best_k][VOWELS.index("a")]
-    plot_results(figures, example, vectors, evaluation, len(test), frames_a, centers_a)
-    cases, distances = analyze(test, models, evaluation)
-    write_csv(tables / "khoang_cach.csv",
-              ["file", "K", "nhan_that", "du_doan", "ket_qua", *[f"d_{v}" for v in VOWELS]],
-              distances)
-    plot_error_distances(cases, evaluation.best_k, figures / "06_khoang_cach_loi.png")
-    write_error_report(out, test, evaluation, cases, distances)
-    write_report(out, train, test, evaluation.correct, evaluation.best_k, evaluation.confusion, example)
+    segmentation_examples = [r for r in train if r.speaker == SEGMENTATION_SPEAKER]
+    if not segmentation_examples:
+        # Dữ liệu tùy chọn có thể dùng các mã người nói khác bộ mặc định.
+        segmentation_examples = [r for r in train if r.speaker == train[0].speaker]
+    segmentation_examples.sort(key=lambda r: VOWELS.index(r.vowel))
+    example = segmentation_examples[0]
+    best_centers = models[evaluation.best_k]
+    centers_a = best_centers[VOWELS.index("a")]
+    plot_results(figures, segmentation_examples, vectors, evaluation, len(test), frames_a,
+                 centers_a, segmentation_dataset="huấn luyện")
+    projection = figures / "07_nguyen_am_c1_c2.png"
+    plot_vowel_projection(train, test, best_centers, evaluation.predictions[evaluation.best_k], projection)
+    write_report(out, train, test, evaluation.correct, evaluation.best_k, evaluation.confusion,
+                 example, example_dataset="huấn luyện")
