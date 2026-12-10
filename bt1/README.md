@@ -51,6 +51,15 @@ Hai tập không trùng mã người nói. Các file đều là WAV PCM 16 bit, 
 
 Lệnh `evaluate` tự kiểm định tham số trên tập huấn luyện nên có thể chạy ngay sau khi cài phụ thuộc. Lệnh `predict` dùng cấu hình FFT lưu trong mô hình. Có thể thêm `--n-fft 512`, `--n-fft 1024` hoặc `--n-fft 2048` để chọn kích thước cụ thể.
 
+### Kiểm tra kết quả đã xuất
+
+```bash
+python -m bt1 verify --dataset data --output outputs/bt1
+python -m bt1 verify --dataset data --output outputs/bt1-baseline
+```
+
+Lệnh kiểm tra rằng mỗi cấu hình FFT có đủ 70 file test khác nhau. Lệnh cũng đối chiếu nhãn thật, cột Đúng/Sai, số liệu trong bảng độ chính xác và từng ô của ma trận nhầm lẫn.
+
 ## Phương pháp
 
 1. **Phân đoạn.** Tính RMS theo khung 25 ms (400 mẫu), bước dịch 10 ms (160 mẫu). Ngưỡng của mỗi file là `q20 + α × (RMS_max − q20)`, với `q20` là phân vị 20% của dãy RMS. Chương trình gộp các cụm cách nhau tối đa ba khung dưới ngưỡng, rồi giữ cụm chứa đỉnh RMS.
@@ -91,6 +100,7 @@ Chuẩn hóa L1 giúp nhận đúng thêm 4 file, tăng 5,71 điểm phần tră
 | `bt1/audio.py` | Đọc WAV, kiểm tra tập dữ liệu, phân đoạn RMS và trích phổ FFT |
 | `bt1/model.py` | Chuẩn hóa phổ, tính khoảng cách Euclidean và kiểm định theo người nói |
 | `bt1/__main__.py` | Các lệnh tiền xử lý, kiểm định, đánh giá và nhận dạng một WAV |
+| `bt1/verification.py` | Đối chiếu bảng kết quả với tập kiểm thử |
 | `bt1/plots.py` | Vẽ vùng phân đoạn, phổ, ma trận nhầm lẫn và phân bố 2D |
 | `models/bt1/` | Hai mô hình đã huấn luyện, gồm bản L1 và bản đối chứng |
 | `outputs/bt1/` và `outputs/bt1-baseline/` | Kết quả thực nghiệm của hai lần chạy |

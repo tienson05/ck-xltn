@@ -26,6 +26,7 @@ from .audio import (
     spectrum_frames,
 )
 from .model import NORMALIZATIONS, THRESHOLD_RATIOS, distances, normalize, select_settings
+from .verification import verify_results
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -251,6 +252,9 @@ def main() -> None:
     evaluation.add_argument("--output", type=Path, help="thư mục lưu kết quả")
     evaluation.add_argument("--model-output", type=Path, help="đường dẫn lưu mô hình NPZ")
     evaluation.add_argument("--baseline", action="store_true", help="dùng phổ FFT chưa chuẩn hóa")
+    verification = commands.add_parser("verify", help="đối chiếu các file kết quả đã xuất")
+    verification.add_argument("--dataset", type=Path, required=True)
+    verification.add_argument("--output", type=Path, default=Path("results/bt1"))
     single = commands.add_parser("predict", help="nhận dạng một file WAV")
     single.add_argument("file", type=Path)
     single.add_argument("--model", type=Path, default=Path("results/bt1/model.npz"))
@@ -266,6 +270,8 @@ def main() -> None:
             default_output = Path("results/bt1-baseline" if args.baseline else "results/bt1")
             output = args.output or default_output
             evaluate(args.dataset, output, args.model_output or output / "model.npz", modes)
+        elif args.command == "verify":
+            verify_results(args.dataset, args.output)
         else:
             predict(args.file, args.model, args.n_fft)
     except (OSError, ValueError, wave.Error) as error:
