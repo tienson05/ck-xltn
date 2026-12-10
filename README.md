@@ -1,10 +1,11 @@
 # Bài 2 — Nhận dạng nguyên âm bằng MFCC
 
-Thông tin sinh viên thực hiện
-Họ và tên: Nguyễn Hữu Đại
-Mã số sinh viên: 102230232
-Lớp sinh hoạt 23T_DT2
+## Thông tin sinh viên thực hiện
+- **Họ và tên:** Nguyễn Hữu Đại
+- **Mã số sinh viên:** 102230232
+- **Lớp sinh hoạt** 23T_DT2
 
+## Mô tả đề tài
 Đầu vào nhận dạng là **một file WAV thuộc tập kiểm thử**, chứa một nguyên âm ở giữa và hai khoảng lặng ở hai đầu. Chương trình dự đoán một trong năm nhãn **/a/, /e/, /i/, /o/, /u/** bằng **13 hệ số MFCC, K-means và khoảng cách Euclidean**. Các tâm đại diện được học từ tập huấn luyện. Người nói trong tập kiểm thử độc lập với người nói dùng để học các tâm cụm.
 
 Trên 70 file kiểm thử, **K = 4 đạt 67/70 file đúng (95,71%)**. Các bảng và hình dùng để trình bày nằm trong [báo cáo kết quả](XLTN_ck/ket_qua/bao_cao.md).
@@ -219,6 +220,5 @@ Các hướng dưới đây là đề xuất nghiên cứu tiếp theo. Hiệu q
 
 - **Cải tiến phát hiện biên phát âm** bằng cách kết hợp năng lượng ngắn hạn STE và tỷ lệ vượt qua mức không ZCR, tham khảo thuật toán xác định điểm đầu và cuối phát âm của Rabiner và Sambur. [Rabiner & Sambur, 1975](https://doi.org/10.1002/j.1538-7305.1975.tb02840.x)
 - **Chuẩn hóa từng chiều MFCC** bằng trung bình và độ lệch chuẩn được tính từ tập huấn luyện, áp dụng cùng phép biến đổi khi nhận dạng. Thử nghiệm này nhằm hạn chế các hệ số có phương sai lớn chi phối phân cụm và khoảng cách. [Tài liệu StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)
-- **Thử nghiệm so khớp cấp khung theo hướng lượng tử hóa vector VQ**. Tính khoảng cách từ từng vector khung đến tâm gần nhất của mỗi nguyên âm, sau đó tổng hợp khoảng cách để quyết định nhãn. Hướng mở rộng này tham khảo cơ chế so khớp codebook trong nghiên cứu nhận dạng người nói của Soong và cộng sự. [Soong và cộng sự, 1985](https://web.ece.ucsb.edu/Faculty/Rabiner/ece259/Reprints/230_ICASSP_85.pdf)
 
 Khi đánh giá các cải tiến, có thể dùng tập xác thực tách theo người nói từ dữ liệu huấn luyện để chọn tham số, sau đó đánh giá cấu hình đã chốt trên tập kiểm thử độc lập.
