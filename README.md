@@ -23,7 +23,7 @@ Mỗi thành viên phụ trách một bài tập riêng và phát triển mã ng
 |---|---|---|
 | `main` | Nguyễn Tiến Sơn | Thông tin chung |
 | `dai-bai2` | Nguyễn Hữu Đại | Bài tập 2 |
-| `long-bai1` | Long | Bài tập 1 |
+| `long-bai1` | Ngô Văn Quang Long | Bài tập 1 |
 | `son-bai3` | Nguyễn Tiến Sơn | Bài tập 3 |
 | `toan-bai4` | Huỳnh Bảo Toàn | Bài tập 4 |
 
