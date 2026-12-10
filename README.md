@@ -1,5 +1,13 @@
 # Bài 3 – Nhận dạng nguyên âm không phụ thuộc người nói dùng MFCC + HMM
 
+## Thông tin sinh viên thực hiện
+
+- **Họ và tên:** Nguyễn Tiến Sơn
+- **Mã số sinh viên:** 102230370
+- **Lớp sinh hoạt** 23T_DT4
+
+## Mô tả đề tài
+
 Nhận dạng 5 nguyên âm tiếng Việt /a/, /e/, /i/, /o/, /u/ bằng đặc trưng MFCC và
 mô hình Markov ẩn có hàm mật độ output là hỗn hợp Gauss (GMM-HMM), với topology
 trái-phải và ma trận hiệp phương sai đường chéo.
