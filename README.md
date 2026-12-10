@@ -1,5 +1,10 @@
 # Bài 2 — Nhận dạng nguyên âm bằng MFCC
 
+Thông tin sinh viên thực hiện
+Họ và tên: Nguyễn Hữu Đại
+Mã số sinh viên: 102230232
+Lớp sinh hoạt 23T_DT2
+
 Đầu vào nhận dạng là **một file WAV thuộc tập kiểm thử**, chứa một nguyên âm ở giữa và hai khoảng lặng ở hai đầu. Chương trình dự đoán một trong năm nhãn **/a/, /e/, /i/, /o/, /u/** bằng **13 hệ số MFCC, K-means và khoảng cách Euclidean**. Các tâm đại diện được học từ tập huấn luyện. Người nói trong tập kiểm thử độc lập với người nói dùng để học các tâm cụm.
 
 Trên 70 file kiểm thử, **K = 4 đạt 67/70 file đúng (95,71%)**. Các bảng và hình dùng để trình bày nằm trong [báo cáo kết quả](XLTN_ck/ket_qua/bao_cao.md).
