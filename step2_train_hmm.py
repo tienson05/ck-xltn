@@ -116,7 +116,7 @@ def main():
     if len(sys.argv) == 4:
         n_mfcc, n_states, n_mix = map(int, sys.argv[1:])
     else:
-        n_mfcc, n_states, n_mix = 39, 5, 2
+        n_mfcc, n_states, n_mix = 39, 4, 3   # mô hình tối ưu (best_params.json)
     tag = f"mfcc{n_mfcc}_s{n_states}_m{n_mix}"
 
     print(f"Huấn luyện 5 HMM với N_MFCC={n_mfcc}, nStates={n_states}, nMixes={n_mix}")
