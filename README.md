@@ -57,7 +57,7 @@ Mỗi file là âm thanh mono, PCM 16-bit, 16.000 Hz. Mỗi thư mục người 
 **Trên máy hiện tại**, mở PowerShell trong thư mục mới và dùng môi trường Python đã có ở thư mục cha.
 
 ```powershell
-Set-Location 'D:\ChatGPT\XLTN\XLTN_ck'
+Set-Location 'D:\XLTN_ck'
 $python = '..\.venv\Scripts\python.exe'
 & $python main.py
 ```
