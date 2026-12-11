@@ -8,9 +8,11 @@ import soundfile as sf
 from src.audio_preprocessing import (
     FRAME_LENGTH_MS,
     FRAME_STEP_MS,
+    SILENCE_PADDING_MS,
     TARGET_SAMPLE_RATE,
     load_audio,
     pre_emphasis,
+    trim_silence,
 )
 from src.feature_extraction import extract_components, extract_features
 
@@ -76,6 +78,24 @@ class FeatureExtractionTests(unittest.TestCase):
         self.assertEqual(emphasized.shape, signal.shape)
         self.assertAlmostEqual(emphasized[0], signal[0])
         self.assertTrue(np.isfinite(emphasized).all())
+
+    def test_energy_trim_keeps_context_before_and_after_voiced_region(self):
+        sample_rate = TARGET_SAMPLE_RATE
+        silence_before = np.zeros(round(0.20 * sample_rate))
+        time = np.arange(round(0.30 * sample_rate)) / sample_rate
+        voiced = 0.2 * np.sin(2 * np.pi * 220 * time)
+        silence_after = np.zeros(round(0.20 * sample_rate))
+        signal = np.concatenate((silence_before, voiced, silence_after))
+
+        trimmed = trim_silence(signal, sample_rate)
+
+        self.assertLess(len(trimmed), len(signal))
+        self.assertLessEqual(len(trimmed), round(0.56 * sample_rate))
+        self.assertGreaterEqual(
+            len(trimmed),
+            round((0.30 + 2 * SILENCE_PADDING_MS / 1000) * sample_rate),
+        )
+        self.assertTrue(np.isfinite(trimmed).all())
 
 if __name__ == "__main__":
     unittest.main()

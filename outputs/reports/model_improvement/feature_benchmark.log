@@ -1,0 +1,12 @@
+Benchmarking none
+  fold 1: 81.73% (170/208)
+  fold 2: 57.21% (119/208)
+  fold 3: 72.60% (151/208)
+  fold 4: 83.65% (174/208)
+  fold 5: 87.98% (183/208)
+  transform=none: mean=76.63% std=12.22% pooled=76.63% (797/1040)
+Benchmarking cmvn
+  fold 1: 80.29% (167/208)
+  fold 2: 54.81% (114/208)
+  fold 3: 70.19% (146/208)
+  fold 4: 75.96% (158/208)

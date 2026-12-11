@@ -19,6 +19,7 @@ def evaluate_wav_files(
     expected_model_count=52,
 ):
     """Write predictions, confusion matrix, and accuracy using filename labels."""
+
     with (Path(model_dir) / "model_config.json").open(
         "r", encoding="utf-8"
     ) as source:

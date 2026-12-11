@@ -14,6 +14,7 @@ import numpy as np
 from src import preprocessing
 from src.audio_preprocessing import FRAME_STEP_MS, TARGET_SAMPLE_RATE, load_audio
 from src.cross_validation import build_speaker_folds
+from src.final_recognition import _validate_feature_pipeline
 from src.final_training import DEFAULT_FINAL_MODEL_DIR, load_final_models
 from src.hmm import HiddenMarkovModel
 from src.model_training import load_training_sequences
@@ -259,6 +260,7 @@ def visualize_test_samples(
     if sample_count < 1:
         raise ValueError("sample_count must be positive")
     models, labels, config = load_final_models(model_dir)
+    _validate_feature_pipeline(config)
     if config["N_MFCC"] != preprocessing.N_MFCC:
         raise ValueError("Final model MFCC dimension does not match the feature pipeline")
     source = Path(input_path)

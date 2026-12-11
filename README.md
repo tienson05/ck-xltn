@@ -8,10 +8,10 @@
 
 ## Mô tả đề tài
 
-Nhận dạng 52 từ tiếng Việt bằng đặc trưng MFCC và mô hình Markov ẩn có hàm
-mật độ output là hỗn hợp Gauss (GMM-HMM), với topology trái-phải và ma trận
-hiệp phương sai đường chéo. Mỗi phát ngôn được biểu diễn bằng chuỗi frame MFCC,
-không lấy trung bình đặc trưng theo thời gian.
+Nhận dạng 52 từ tiếng Việt bằng đặc trưng MFCC và mô hình Markov ẩn có hàm mật
+độ phát xạ là hỗn hợp Gauss (GMM-HMM). Mỗi từ có một HMM topology trái-phải,
+Gaussian dùng covariance đường chéo. Phát ngôn được biểu diễn bằng chuỗi frame
+MFCC, không lấy trung bình đặc trưng theo thời gian.
 
 ## Cài đặt
 
@@ -28,125 +28,141 @@ py -3.11 -m unittest discover -s tests
 Dataset_Train/
 └── Dataset_NhanDangTuRoiRac/
     ├── train/<speaker>/<speaker><word-number>.wav
-    ├── test/<speaker>/<speaker><word-number>.wav (nếu được cung cấp)
+    ├── test/<speaker>/<speaker><word-number>.wav
     └── TextLabels.docx
 ```
 
-Tập huấn luyện có 20 speaker A–T, mỗi speaker đọc 52 từ (tổng cộng 1.040 WAV).
-Nhãn được đọc từ `TextLabels.docx`; ví dụ `A01.wav` tương ứng nhãn `VC001`.
-Giữ nguyên cấu trúc thư mục và dữ liệu gốc. Khi nhận Dataset_Test, có thể đặt
-ở thư mục `Dataset_Test/` tại gốc project hoặc thay đường dẫn trong các lệnh
-bên dưới bằng vị trí thực tế.
+Tập train gồm 20 speaker A–T, mỗi speaker đọc 52 từ, tổng cộng 1.040 WAV.
+Nhãn được đọc từ `TextLabels.docx`; ví dụ `A01.wav` ánh xạ sang `VC001`.
+Khảo sát ghi nhận toàn bộ WAV train đọc được, 16 kHz, mono, 16-bit. Có một file
+có 5 mẫu đạt full-scale; xem `outputs/reports/data_survey/summary.txt` và
+`issues.csv` để biết chi tiết.
 
 ## Chạy theo từng bước
 
-Chạy các bước 0–3 để khảo sát dữ liệu, chọn và huấn luyện mô hình. Khi đã có
-Dataset_Test, chạy bước 4 để nhận dạng/đánh giá và bước 5 để trực quan hóa
-chuỗi trạng thái Viterbi.
+Chạy các bước 0–3 theo thứ tự để khảo sát dữ liệu, chọn cấu hình và huấn luyện
+mô hình cuối. Khi có tập test, chạy bước 4. Bước 5 tạo hình trực quan hóa phục
+vụ báo cáo.
 
 | Bước | Lệnh | Nội dung | Đầu ra chính (`outputs/`) |
 |---|---|---|---|
-| 0 | `py -3.11 -m src.data_survey` | Kiểm tra cấu trúc dữ liệu, nhãn và thuộc tính WAV | `reports/data_survey/` |
-| 1 | `py -3.11 -m src.visualize_mfcc --samples 3` | Vẽ waveform, MFCC, Delta và Delta-Delta của các mẫu | `reports/mfcc_visualization/` |
-| 2 | `py -3.11 -m src.cross_validation` | Chọn `nStates`, `nMixes` bằng speaker-grouped 5-fold CV; N_MFCC cố định 39 | `reports/cross_validation/` |
-| 3 | `py -3.11 -m src.final_training` | Huấn luyện lại 52 mô hình tốt nhất trên toàn bộ tập train | `models/word_models/final/` |
-| 4a | `py -3.11 -m src.final_recognition --input "Dataset_Test"` | Dự đoán nhãn cho tất cả WAV trong tập test | `reports/test/final_predictions.csv` |
-| 4b | `py -3.11 -m src.final_evaluation --test-dir "Dataset_Test"` | Tính accuracy và confusion matrix từ nhãn trong tên file | `reports/test/` |
-| 5 | `py -3.11 -m src.viterbi_visualization --input "Dataset_Test"` | Vẽ chuỗi trạng thái Viterbi trên tối đa 5 WAV test | `reports/test_viterbi/` |
+| 0 | `py -3.11 -m src.data_survey` | Kiểm tra cấu trúc, nhãn và thuộc tính WAV | `reports/data_survey/` |
+| 1 | `py -3.11 -m src.visualize_mfcc --samples 3` | Vẽ waveform, MFCC, Delta và Delta-Delta | `reports/mfcc_visualization/` |
+| 2 | `py -3.11 -m src.cross_validation` | Thử 15 cấu hình bằng speaker-grouped 5-fold CV | `reports/cross_validation/` |
+| 3 | `py -3.11 -m src.final_training` | Huấn luyện lại 52 mô hình tốt nhất trên toàn bộ train | `models/word_models/final/` |
+| 4 | `py -3.11 -m src.test_report --test-dir "Dataset_Train\Dataset_NhanDangTuRoiRac\test"` | Chạy toàn bộ đánh giá test và Viterbi | `reports/test/` |
+| 5 | `py -3.11 -m src.visualize_model_structure` | Tạo PCA/t-SNE 2D và heatmap Gaussian theo state | `reports/model_visualization/` |
 
-Bước 3 đọc cấu hình tốt nhất từ `outputs/reports/cross_validation/best_config.json`.
-Nếu cấu hình này chưa tồn tại, cần chạy bước 2 trước. Bước 4b chỉ cho kết quả
-đáng tin cậy khi tên file test mã hóa nhãn thật theo quy tắc của dataset.
+Bước 3 dùng cấu hình tại `outputs/reports/cross_validation/best_config.json`.
+Nếu cấu hình chưa có hoặc thay đổi, hãy chạy lại bước 2 trước bước 3. Bước 4
+đọc nhãn thật từ số thứ tự trong tên WAV theo `TextLabels.docx`.
 
 ## Phương pháp
 
-1. **Tiền xử lý:** chuyển âm thanh về mono, resample về 16 kHz, xử lý khoảng
-   lặng đầu/cuối, pre-emphasis, chia frame 25 ms với bước nhảy 10 ms và áp dụng
-   cửa sổ Hamming.
-2. **Đặc trưng:** trích 13 MFCC tĩnh, 13 Delta và 13 Delta-Delta. Mỗi WAV được
-   giữ thành ma trận `(T, 39)` theo thứ tự frame.
-3. **Mô hình:** mỗi từ có một GMM-HMM trái-phải với covariance đường chéo.
-   Huấn luyện bằng Baum–Welch/EM; Forward dùng tính log-likelihood và Viterbi
-   tìm chuỗi trạng thái tối ưu.
-4. **Nhận dạng:** tính log-likelihood chuỗi đặc trưng dưới từng mô hình từ và
-   chọn nhãn có điểm cao nhất.
-5. **Chọn mô hình:** speaker-grouped 5-fold CV, không để cùng speaker xuất hiện
-   trong cả train và validation của một fold. N_MFCC cố định 39; mặc định thử
-   `nStates = 3, 5, 7, 9, 11` và `nMixes = 1, 2, 3`. Mô hình được chọn sẽ được
-   huấn luyện lại trên toàn bộ tập train.
+1. **Tiền xử lý:** chuyển mono, resample về 16 kHz, cắt khoảng lặng theo năng
+   lượng frame (ngưỡng 20 dB dưới mức cao nhất, đệm 100 ms mỗi đầu), pre-emphasis
+   0,97, frame 25 ms, bước nhảy 10 ms và cửa sổ Hamming.
+2. **Đặc trưng:** 13 MFCC tĩnh + 13 Delta + 13 Delta-Delta. Mỗi phát ngôn là
+   ma trận `(T, 39)` theo đúng thứ tự frame.
+3. **Mô hình:** 52 GMM-HMM trái-phải, covariance đường chéo; huấn luyện bằng
+   Baum-Welch/EM. Forward tính log-likelihood, Viterbi tìm chuỗi trạng thái
+   tối ưu.
+4. **Nhận dạng:** chấm log-likelihood của chuỗi MFCC trên 52 mô hình và chọn
+   nhãn có điểm cao nhất.
+5. **Chọn mô hình:** N_MFCC cố định 39; thử `nStates = {3, 5, 7, 9, 11}` và
+   `nMixes = {1, 2, 3}` bằng speaker-grouped 5-fold CV. Mỗi fold giữ riêng
+   4 speaker validation, không để speaker trùng giữa train và validation.
+   Mô hình tốt nhất được huấn luyện lại bằng toàn bộ tập train.
 
-## Kết quả baseline
+## Kết quả
 
 | | Giá trị |
 |---|---|
-| N_MFCC | 39 |
-| nStates | 11 |
-| nMixes | 1 |
-| Độ chính xác speaker-grouped 5-fold CV | 76,63% (797/1.040) |
+| Cấu hình được chọn | N_MFCC = 39, nStates = 11, nMixes = 1 |
+| Speaker-grouped 5-fold OOF | **82,31% (856/1.040)** |
+| Độ lệch chuẩn giữa 5 fold | 10,12 điểm phần trăm |
+| Baseline cũ, cùng fold | 76,63% (797/1.040) |
+| Mức cải thiện | **+5,67 điểm phần trăm** |
 
-Accuracy trên tập test cần được tính trên Dataset_Test được cung cấp và báo cáo
-riêng. Kết quả đánh giá trên các speaker đã xuất hiện trong tập train không
-được xem là đánh giá độc lập theo speaker.
+Baseline dùng ngưỡng cắt khoảng lặng 30 dB; pipeline được chọn dùng 20 dB và
+đệm 100 ms. Trên một cách chia speaker 5-fold khác, baseline đạt 75,67%, còn
+pipeline mới đạt 84,04%. Các kết quả này là OOF validation trên Dataset_Train,
+không phải accuracy test độc lập. Bảng hình dùng cho slide:
+`baseline_vs_improvement_table.png`.
 
-## Cấu trúc mã nguồn
+Thư mục `Dataset_Train\Dataset_NhanDangTuRoiRac\test` hiện có trong project
+không độc lập: cả 208 WAV trùng nội dung/tên với train và speaker Q–T cũng có
+trong train. Kết quả 98,08% trên thư mục này chỉ là kết quả tham khảo, không
+được báo cáo như khả năng tổng quát hóa trên test độc lập. Khi giảng viên cấp
+tập test riêng, thay đường dẫn `--test-dir` trong lệnh bước 4.
 
-```text
-src/
-├── audio_preprocessing.py       đọc WAV, mono/resample và xử lý khoảng lặng
-├── feature_extraction.py        MFCC 39 chiều
-├── gmm.py                       Gaussian mixture covariance đường chéo
-├── hmm.py, gmm_hmm.py           mô hình HMM, Forward, Viterbi và Baum–Welch
-├── model_training.py            pipeline huấn luyện ban đầu
-├── cross_validation.py          speaker-grouped 5-fold và chọn siêu tham số
-├── final_training.py            retrain và lưu 52 mô hình cuối
-├── final_recognition.py         dự đoán nhãn cho WAV mới
-├── final_evaluation.py          accuracy và confusion matrix
-└── viterbi_visualization.py     trực quan hóa chuỗi trạng thái
+## Đánh giá test và đầu ra
 
-outputs/
-├── models/word_models/          artifacts của pipeline huấn luyện ban đầu
-│   └── final/                   52 mô hình baseline cuối cùng
-└── reports/                     báo cáo CV, dự đoán, đánh giá và hình ảnh
+Lệnh test thực hiện theo thứ tự: quét WAV và ánh xạ nhãn từ `TextLabels`, trích
+MFCC bằng pipeline dùng lúc huấn luyện, chấm điểm bằng 52 mô hình, tính Accuracy,
+confusion matrix, classification report và cặp nhầm lẫn, chọn tối đa 5 mẫu
+Viterbi, rồi lưu báo cáo.
+
+```powershell
+py -3.11 -m src.test_report --test-dir "Dataset_Train\Dataset_NhanDangTuRoiRac\test" --labels "Dataset_Train\Dataset_NhanDangTuRoiRac\TextLabels.docx" --model-dir "outputs\models\word_models\final" --train-dir "Dataset_Train\Dataset_NhanDangTuRoiRac\train" --output-dir "outputs\reports\test" --samples 5 --seed 42
 ```
 
-## Chạy Dataset_Test
+Đầu ra trong `outputs\reports\test\` gồm:
 
-Các lệnh sau chạy tại thư mục gốc repo. Đường dẫn model mặc định là
-`outputs\models\word_models\final`; không cần huấn luyện lại nếu các model này
-đã có. Nếu test nằm nơi khác, thay `"Dataset_Test"` bằng đường dẫn thực tế.
+- `final_predictions.csv`, `evaluation_predictions.csv`
+- `confusion_matrix.csv`, `confusion_matrix.png`
+- `classification_report.csv`, `classification_report.txt`
+- `frequent_confusions.csv`
+- `accuracy.json`, `accuracy.txt`, `test_report.json`, `test_report.txt`, `test_report.md`
+- `viterbi\`: tối đa 5 hình PNG và CSV chuỗi trạng thái theo frame
 
-### 1. Xuất dự đoán
+Script kiểm tra đường dẫn, nhãn, speaker/file trùng với train và xác nhận model
+cuối khớp cấu hình CV đang chọn. WAV cần đặt tên dạng `<speaker><word-number>.wav`,
+ví dụ `A01.wav`. Nếu chỉ cần dự đoán mà không tính accuracy:
 
 ```powershell
 py -3.11 -m src.final_recognition --input "Dataset_Test" --model-dir "outputs\models\word_models\final" --output-csv "outputs\reports\test\final_predictions.csv"
 ```
 
-CSV chứa nhãn dự đoán, số frame và log-likelihood của từng mô hình. `--input`
-cũng có thể trỏ tới một file WAV riêng lẻ.
+## Trực quan hóa
 
-### 2. Accuracy và confusion matrix
+- Hội tụ Baum-Welch/EM cho 52 từ: `outputs/reports/final_training_plots/`;
+  trạng thái hội tụ được tổng hợp trong `convergence.csv` (52/52 hội tụ).
+- PCA 2D: `outputs/reports/model_visualization/word_embedding_pca.png`.
+- t-SNE 2D: `outputs/reports/model_visualization/word_embedding_tsne.png`.
+- Gaussian mean/độ lệch chuẩn theo state từ “Tới”:
+  `outputs/reports/model_visualization/state_emissions_VC014.png`.
+- Chuỗi trạng thái Viterbi test: `outputs/reports/test/viterbi/`.
 
-Chỉ chạy bước này khi tên file chứa nhãn thật theo đúng quy tắc dataset, ví dụ
-`A01.wav` tương ứng `VC001`:
+Mỗi điểm trên PCA/t-SNE là một phát ngôn; mean và độ lệch chuẩn theo frame chỉ
+dùng để trực quan hóa, không thay đổi đầu vào GMM-HMM. PCA hai chiều giữ 18,27%
+phương sai nên không thể kết luận 52 từ được tách biệt hoàn toàn. Heatmap Gaussian
+thể hiện tham số cuối theo state, không phải lịch sử hội tụ riêng từng state.
 
-```powershell
-py -3.11 -m src.final_evaluation --test-dir "Dataset_Test" --model-dir "outputs\models\word_models\final" --output-dir "outputs\reports\test"
+## Cấu trúc mã nguồn
+
+```text
+src/
+├── audio_preprocessing.py       mono, resample và cắt khoảng lặng
+├── feature_extraction.py        MFCC 39 chiều
+├── gmm.py, gmm_hmm.py, hmm.py   GMM đường chéo, HMM, Forward, Viterbi, EM
+├── cross_validation.py          speaker-grouped 5-fold và chọn siêu tham số
+├── final_training.py            huấn luyện/lưu 52 mô hình cuối
+├── final_recognition.py         nhận dạng WAV mới
+├── final_evaluation.py          Accuracy và confusion matrix
+├── test_report.py               điều phối toàn bộ quy trình test và báo cáo
+├── viterbi_visualization.py     trực quan hóa chuỗi trạng thái
+└── visualize_model_structure.py PCA/t-SNE và tham số Gaussian theo state
+
+outputs/
+├── models/word_models/final/    52 mô hình cuối theo pipeline cải tiến
+└── reports/                     CV, đánh giá, dự đoán và hình trực quan hóa
 ```
-
-Các đầu ra gồm `final_predictions.csv`, `evaluation_predictions.csv`,
-`confusion_matrix.csv`, `accuracy.txt` và `accuracy.json` trong
-`outputs\reports\test\`.
-
-### 3. Chuỗi trạng thái Viterbi
-
-```powershell
-py -3.11 -m src.viterbi_visualization --input "Dataset_Test" --model-dir "outputs\models\word_models\final" --output-dir "outputs\reports\test_viterbi" --samples 5 --seed 42
-```
-
-Lệnh chọn ngẫu nhiên tối đa 5 file và lưu hình PNG cùng chuỗi trạng thái CSV
-trong `outputs\reports\test_viterbi\`. Chế độ này không tính accuracy.
 
 ## Tài liệu tham khảo
 
 - [3] Lê Vũ Công Hòa et al., “Xây dựng mô-đun điều khiển bằng giọng nói trong
   ứng dụng đọc báo điện tử cho người khiếm thị”, CITA, 2017.
+- [4] Ninh Khánh Duy, CITA 2021 (mô hình bài toán tìm kiếm/nhận dạng).
+- L. R. Rabiner, “A tutorial on HMM and selected applications in speech
+  recognition”, *Proceedings of the IEEE*, 1989.

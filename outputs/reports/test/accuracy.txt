@@ -1,4 +1,4 @@
 Test utterances: 208
-Correct: 202
-Accuracy: 97.12%
-Ground truth: word number in WAV filename
+Correct: 204
+Accuracy: 98.08%
+Ground truth: word number in WAV filename, checked against TextLabels

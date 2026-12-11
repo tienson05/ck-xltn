@@ -1,0 +1,104 @@
+[
+  {
+    "variant": "whole",
+    "N_MFCC": 39,
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 70.86538461538461,
+    "std_accuracy_percent": 9.714632028223559,
+    "correct": 737,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      55.28846153846154,
+      72.11538461538461,
+      72.59615384615384,
+      72.11538461538461,
+      82.21153846153847
+    ]
+  },
+  {
+    "variant": "trim30",
+    "N_MFCC": 39,
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 76.63461538461539,
+    "std_accuracy_percent": 12.222322615540108,
+    "correct": 797,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      83.65384615384616,
+      72.59615384615384,
+      87.98076923076923,
+      57.21153846153846,
+      81.73076923076923
+    ]
+  },
+  {
+    "variant": "ste20_pad100",
+    "N_MFCC": 39,
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 82.3076923076923,
+    "std_accuracy_percent": 10.121305666877511,
+    "correct": 856,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      89.90384615384616,
+      84.13461538461539,
+      83.65384615384616,
+      88.9423076923077,
+      64.90384615384616
+    ]
+  },
+  {
+    "variant": "ste30_pad100",
+    "N_MFCC": 39,
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 78.75,
+    "std_accuracy_percent": 9.293904680013855,
+    "correct": 819,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      82.21153846153847,
+      78.84615384615384,
+      79.32692307692308,
+      63.94230769230769,
+      89.42307692307692
+    ]
+  },
+  {
+    "variant": "energy_center25_pad100",
+    "N_MFCC": 39,
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 73.5576923076923,
+    "std_accuracy_percent": 11.598402001745018,
+    "correct": 765,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      86.0576923076923,
+      77.88461538461539,
+      69.23076923076923,
+      55.76923076923077,
+      78.84615384615384
+    ]
+  },
+  {
+    "variant": "cepstral90_pad80",
+    "N_MFCC": 39,
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 79.71153846153845,
+    "std_accuracy_percent": 8.958318999117012,
+    "correct": 829,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      80.76923076923077,
+      78.84615384615384,
+      89.42307692307692,
+      84.13461538461539,
+      65.38461538461539
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+[
+  {
+    "method": "cmn",
+    "nStates": 11,
+    "nMixes": 1,
+    "mean_accuracy_percent": 74.61538461538461,
+    "std_accuracy_percent": 11.18963918756673,
+    "pooled_accuracy_percent": 74.61538461538461,
+    "correct": 776,
+    "total": 1040,
+    "fold_accuracy_percent": [
+      82.6923076923077,
+      56.25,
+      73.07692307692308,
+      76.92307692307692,
+      84.13461538461539
+    ],
+    "accepted": false,
+    "baseline_accuracy_percent": 76.63461538461537
+  }
+]

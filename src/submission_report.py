@@ -6,7 +6,72 @@ import json
 import pickle
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
+
+
+def _write_fold_accuracy_chart(fold_summaries, accuracy_percent, destination):
+    """Create a slide-ready chart for the selected configuration's CV folds."""
+    fold_summaries = sorted(fold_summaries, key=lambda fold: fold["fold"])
+    labels = [
+        f"Fold {fold['fold']} — {', '.join(fold['validation_speakers'])}"
+        for fold in fold_summaries
+    ]
+    values = [fold["accuracy_percent"] for fold in fold_summaries]
+    colors = ["#075985", "#0878B9", "#138BD0", "#2D9FE0", "#55B4E9"]
+
+    figure, axis = plt.subplots(figsize=(10.5, 5.2))
+    positions = np.arange(len(fold_summaries))
+    bars = axis.barh(positions, values, color=colors, height=0.66)
+    axis.set_yticks(positions, labels)
+    axis.invert_yaxis()
+    axis.set_xlim(0, 100)
+    axis.set_xlabel("Accuracy (%)")
+    axis.set_title(
+        "Speaker-grouped 5-fold OOF accuracy",
+        loc="left",
+        fontsize=17,
+        fontweight="bold",
+        pad=22,
+    )
+    axis.text(
+        0,
+        1.015,
+        (
+            f"Overall OOF: {accuracy_percent:.2f}%  |  "
+            "N_MFCC=39, nStates=11, nMixes=1"
+        ),
+        transform=axis.transAxes,
+        fontsize=11,
+        color="#475569",
+    )
+    axis.set_axisbelow(True)
+    axis.xaxis.grid(True, color="#DCE4EA", linewidth=0.8)
+    axis.spines[["top", "right", "left"]].set_visible(False)
+    axis.spines["bottom"].set_color("#CBD5E1")
+    axis.tick_params(axis="y", length=0, labelsize=10)
+    axis.tick_params(axis="x", colors="#475569")
+    for bar, value in zip(bars, values):
+        axis.text(
+            min(value + 1.2, 95),
+            bar.get_y() + bar.get_height() / 2,
+            f"{value:.1f}%",
+            va="center",
+            ha="left",
+            fontsize=10,
+            fontweight="bold",
+            color="#0F172A",
+        )
+    figure.text(
+        0.01,
+        0.015,
+        "Validation on Dataset_Train; not an independent test result.",
+        fontsize=9,
+        color="#64748B",
+    )
+    figure.tight_layout(rect=(0, 0.05, 1, 0.92))
+    figure.savefig(destination, dpi=180, bbox_inches="tight")
+    plt.close(figure)
 
 
 def build_validation_report(
@@ -177,7 +242,14 @@ def build_validation_report(
         "folds": fold_summaries,
         "confusion_matrix_csv": "validation_confusion_matrix.csv",
         "predictions_csv": "validation_predictions.csv",
-        "test_dataset_available": Path("Dataset_Test").exists(),
+        "fold_accuracy_chart": "validation_fold_accuracy.png",
+        "test_dataset_available": any(
+            path.is_dir()
+            for path in (
+                Path("Dataset_Test"),
+                Path("Dataset_Train/Dataset_NhanDangTuRoiRac/test"),
+            )
+        ),
     }
     with (destination / "validation_summary.json").open(
         "w", encoding="utf-8"
@@ -214,13 +286,19 @@ def build_validation_report(
             )
         output.write("\nThese are validation results, not Dataset_Test results.\n")
         output.write(
-            "Dataset_Test is not available; test accuracy and test confusion "
-            "matrix have not been computed.\n"
+            "No independent test result is certified by this report. Any local "
+            "test directory must be checked for speaker and file overlap with "
+            "training before interpreting its accuracy.\n"
         )
         output.write(
             "After the teacher provides test WAVs, run:\n"
-            "  py -3.11 -m src.final_evaluation --test-dir path/to/Dataset_Test\n"
+            "  py -3.11 -m src.test_report --test-dir path/to/Dataset_Test\n"
         )
+    _write_fold_accuracy_chart(
+        fold_summaries,
+        accuracy_percent,
+        destination / summary["fold_accuracy_chart"],
+    )
     return summary, matrix
 
 

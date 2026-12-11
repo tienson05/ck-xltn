@@ -1,0 +1,5 @@
+﻿true_label_id,true_label,predicted_label_id,predicted_label,count
+VC004,Tải,VC014,Tới,1
+VC019,Lại,VC020,Lặp,1
+VC025,Hủy,VC006,Cuối,1
+VC034,Có,VC016,To,1

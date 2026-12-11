@@ -10,7 +10,8 @@ TARGET_SAMPLE_RATE = 16000
 FRAME_LENGTH_MS = 25
 FRAME_STEP_MS = 10
 PRE_EMPHASIS_COEFFICIENT = 0.97
-SILENCE_THRESHOLD_DB = 30.0
+SILENCE_THRESHOLD_DB = 20.0
+SILENCE_PADDING_MS = 100
 
 
 def to_mono(audio):
@@ -44,13 +45,20 @@ def resample_audio(audio, source_sample_rate, target_sample_rate=TARGET_SAMPLE_R
     )
 
 
-def trim_silence(audio, sample_rate, threshold_db=SILENCE_THRESHOLD_DB):
-    """Trim low-energy leading and trailing sections without changing internal pauses."""
+def trim_silence(
+    audio,
+    sample_rate,
+    threshold_db=SILENCE_THRESHOLD_DB,
+    padding_ms=SILENCE_PADDING_MS,
+):
+    """Trim edge silence using frame energy while retaining nearby speech context."""
     signal = to_mono(audio)
     if sample_rate < 1:
         raise ValueError("Sample rate must be positive")
     if threshold_db <= 0:
         raise ValueError("Silence threshold must be positive")
+    if padding_ms < 0:
+        raise ValueError("Silence padding must be non-negative")
 
     frame_length = max(1, round(sample_rate * FRAME_LENGTH_MS / 1000))
     hop_length = max(1, round(sample_rate * FRAME_STEP_MS / 1000))
@@ -64,17 +72,21 @@ def trim_silence(audio, sample_rate, threshold_db=SILENCE_THRESHOLD_DB):
     frames = np.lib.stride_tricks.sliding_window_view(analysis, frame_length)[
         ::hop_length
     ]
-    rms = np.sqrt(np.mean(np.square(frames), axis=1))
-    peak = float(np.max(np.abs(signal)))
-    if peak == 0:
+    energy = np.mean(np.square(frames), axis=1)
+    peak_energy = float(np.max(energy))
+    if peak_energy <= 1e-12:
         return signal.copy()
-    threshold = max(peak * 10 ** (-threshold_db / 20), 1e-5)
-    active = np.flatnonzero(rms >= threshold)
+    threshold = peak_energy * 10 ** (-threshold_db / 10)
+    active = np.flatnonzero(energy >= threshold)
     if active.size == 0:
         return signal.copy()
 
-    start = int(active[0] * hop_length)
-    end = min(signal.size, int(active[-1] * hop_length + frame_length))
+    padding = round(sample_rate * padding_ms / 1000)
+    start = max(0, int(active[0] * hop_length) - padding)
+    end = min(
+        signal.size,
+        int(active[-1] * hop_length + frame_length) + padding,
+    )
     return signal[start:end]
 
 
@@ -108,7 +120,8 @@ def frame_signal(audio, sample_rate, frame_length_ms=FRAME_LENGTH_MS,
 
 
 def load_audio(path, target_sample_rate=TARGET_SAMPLE_RATE,
-               silence_threshold_db=SILENCE_THRESHOLD_DB):
+               silence_threshold_db=SILENCE_THRESHOLD_DB,
+               silence_padding_ms=SILENCE_PADDING_MS):
     """Load a WAV file, convert to mono, resample, and trim edge silence."""
     audio_path = Path(path)
     if not audio_path.is_file():
@@ -118,27 +131,40 @@ def load_audio(path, target_sample_rate=TARGET_SAMPLE_RATE,
         raise ValueError(f"Invalid sample rate in {audio_path}")
     mono = to_mono(audio)
     resampled = resample_audio(mono, source_sample_rate, target_sample_rate)
-    trimmed = trim_silence(resampled, target_sample_rate, silence_threshold_db)
+    trimmed = trim_silence(
+        resampled,
+        target_sample_rate,
+        silence_threshold_db,
+        silence_padding_ms,
+    )
     return trimmed, target_sample_rate
 
 
 def preprocess_audio(audio, sample_rate, target_sample_rate=TARGET_SAMPLE_RATE,
                      silence_threshold_db=SILENCE_THRESHOLD_DB,
-                     pre_emphasis_coefficient=PRE_EMPHASIS_COEFFICIENT):
+                     pre_emphasis_coefficient=PRE_EMPHASIS_COEFFICIENT,
+                     silence_padding_ms=SILENCE_PADDING_MS):
     """Apply the shared mono, resampling, silence-trimming, and pre-emphasis pipeline."""
     mono = to_mono(audio)
     resampled = resample_audio(mono, sample_rate, target_sample_rate)
-    trimmed = trim_silence(resampled, target_sample_rate, silence_threshold_db)
+    trimmed = trim_silence(
+        resampled,
+        target_sample_rate,
+        silence_threshold_db,
+        silence_padding_ms,
+    )
     return pre_emphasis(trimmed, pre_emphasis_coefficient), target_sample_rate
 
 
 def preprocess_file(path, target_sample_rate=TARGET_SAMPLE_RATE,
                     silence_threshold_db=SILENCE_THRESHOLD_DB,
-                    pre_emphasis_coefficient=PRE_EMPHASIS_COEFFICIENT):
+                    pre_emphasis_coefficient=PRE_EMPHASIS_COEFFICIENT,
+                    silence_padding_ms=SILENCE_PADDING_MS):
     """Load and preprocess a file using the same operations as training/inference."""
     audio, sample_rate = load_audio(
         path,
         target_sample_rate=target_sample_rate,
         silence_threshold_db=silence_threshold_db,
+        silence_padding_ms=silence_padding_ms,
     )
     return pre_emphasis(audio, pre_emphasis_coefficient), sample_rate

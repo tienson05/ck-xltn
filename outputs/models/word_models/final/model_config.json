@@ -93,7 +93,8 @@
     "frame_length_ms": 25,
     "frame_step_ms": 10,
     "pre_emphasis_coefficient": 0.97,
-    "silence_trim_threshold_db": 30.0
+    "silence_trim_threshold_db": 20.0,
+    "silence_padding_ms": 100
   },
   "hmm_config": {
     "topology": "left-to-right; state 0 initial; self/next transitions",
@@ -106,14 +107,14 @@
     "N_MFCC": 39,
     "nStates": 11,
     "nMixes": 1,
-    "accuracy_mean_percent": 76.63461538461537,
-    "accuracy_std_percent": 12.222322615540108,
+    "accuracy_mean_percent": 82.30769230769232,
+    "accuracy_std_percent": 10.121305666877511,
     "fold_accuracies_percent": [
-      81.73076923076923,
-      57.21153846153846,
-      72.59615384615384,
+      84.13461538461539,
+      64.90384615384616,
       83.65384615384616,
-      87.98076923076923
+      88.9423076923077,
+      89.90384615384616
     ],
     "folds": 5,
     "seed": 42,

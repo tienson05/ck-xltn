@@ -6,7 +6,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from src.final_recognition import collect_wav_files, recognize_wav_files
+from src.audio_preprocessing import SILENCE_PADDING_MS, SILENCE_THRESHOLD_DB
+from src.final_recognition import (
+    _validate_feature_pipeline,
+    collect_wav_files,
+    recognize_wav_files,
+)
 from src.final_training import train_final_models
 
 
@@ -81,6 +86,25 @@ class FinalRecognitionTests(unittest.TestCase):
             self.assertEqual(collect_wav_files(wav_path), [wav_path])
             with self.assertRaisesRegex(ValueError, "No WAV files"):
                 collect_wav_files(empty_dir)
+
+    def test_inference_requires_the_current_preprocessing_pipeline(self):
+        config = {
+            "feature_config": {
+                "type": "13 MFCC + 13 Delta + 13 Delta-Delta",
+                "sample_rate_hz": 16000,
+                "frame_length_ms": 25,
+                "frame_step_ms": 10,
+                "pre_emphasis_coefficient": 0.97,
+                "silence_trim_threshold_db": SILENCE_THRESHOLD_DB,
+                "silence_padding_ms": SILENCE_PADDING_MS,
+            }
+        }
+        _validate_feature_pipeline(config)
+
+        config["feature_config"]["silence_trim_threshold_db"] = 30.0
+        with self.assertRaisesRegex(ValueError, "feature pipelines differ"):
+            _validate_feature_pipeline(config)
+
 
 if __name__ == "__main__":
     unittest.main()

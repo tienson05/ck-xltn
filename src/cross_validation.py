@@ -101,7 +101,7 @@ def load_or_extract_mfcc_cache(audio_dir, labels, cache_path):
         "source_files": source_files,
         "labels": labels,
         "N_MFCC": N_MFCC,
-        "feature_pipeline": "audio-preprocessing-mfcc-delta-v1",
+        "feature_pipeline": "ste-energy20db-pad100ms-mfcc-delta-v2",
     }
     cache_path = Path(cache_path)
     if cache_path.is_file():
@@ -565,6 +565,110 @@ def _write_results(results, labels, output_dir, states, mixes):
     figure.tight_layout()
     figure.savefig(output_dir / "cv_accuracy.png", dpi=160)
     plt.close(figure)
+
+    # Matrix view for slides: rows = nStates, columns = nMixes.
+    matrix = np.full((len(states), len(mixes)), np.nan)
+    std_matrix = np.full((len(states), len(mixes)), np.nan)
+    lookup = {(item["nStates"], item["nMixes"]): item for item in results}
+    for row_index, n_states in enumerate(states):
+        for column_index, n_mixes in enumerate(mixes):
+            item = lookup[(n_states, n_mixes)]
+            matrix[row_index, column_index] = item["accuracy_mean_percent"]
+            std_matrix[row_index, column_index] = item["accuracy_std_percent"]
+
+    fig_matrix, axis_matrix = plt.subplots(figsize=(10.5, 7.2))
+    axis_matrix.set_title(
+        "Ma trận độ chính xác 5-fold CV  ·  N_MFCC = 39",
+        fontsize=17,
+        fontweight="bold",
+        pad=18,
+    )
+    axis_matrix.set_xticks(np.arange(len(mixes)))
+    axis_matrix.set_yticks(np.arange(len(states)))
+    axis_matrix.set_xticklabels([f"nMixes = {value}" for value in mixes], fontsize=11)
+    axis_matrix.set_yticklabels([f"nStates = {value}" for value in states], fontsize=11)
+    axis_matrix.tick_params(top=True, bottom=False, labeltop=True, labelbottom=False)
+
+    cmap = plt.cm.YlGn
+    normalized = matrix / 100.0
+    axis_matrix.imshow(normalized, cmap=cmap, vmin=0.65, vmax=0.88, aspect="auto")
+
+    best_row = states.index(best["nStates"])
+    best_column = mixes.index(best["nMixes"])
+
+    for row_index in range(len(states)):
+        for column_index in range(len(mixes)):
+            accuracy = matrix[row_index, column_index]
+            std = std_matrix[row_index, column_index]
+            is_best = (row_index == best_row and column_index == best_column)
+            text_color = "#641923" if is_best else (
+                "white" if accuracy >= 81 else "#111827"
+            )
+            label = f"{accuracy:.2f}%"
+            if is_best:
+                label += "\n✓ ĐƯỢC CHỌN"
+            axis_matrix.text(
+                column_index,
+                row_index,
+                label,
+                ha="center",
+                va="center",
+                fontsize=13 if is_best else 11,
+                fontweight="bold" if is_best else "normal",
+                color=text_color,
+            )
+
+            if is_best:
+                axis_matrix.add_patch(
+                    plt.Rectangle(
+                        (column_index - 0.5, row_index - 0.5),
+                        1,
+                        1,
+                        fill=False,
+                        edgecolor="#C62828",
+                        linewidth=4,
+                    )
+                )
+
+    axis_matrix.add_patch(
+        plt.Rectangle(
+            (best_column - 0.5, best_row - 0.5),
+            1,
+            1,
+            facecolor="#FFD966",
+            edgecolor="#C62828",
+            linewidth=4,
+            alpha=0.72,
+        )
+    )
+    # Redraw the best text after the highlight patch.
+    axis_matrix.text(
+        best_column,
+        best_row,
+        f"{matrix[best_row, best_column]:.2f}%\n✓ ĐƯỢC CHỌN",
+        ha="center",
+        va="center",
+        fontsize=13,
+        fontweight="bold",
+        color="#641923",
+    )
+
+    axis_matrix.set_xlabel("nMixes — số Gaussian trong mỗi trạng thái", fontsize=12, labelpad=12)
+    axis_matrix.set_ylabel("nStates — số trạng thái HMM", fontsize=12, labelpad=12)
+    for spine in axis_matrix.spines.values():
+        spine.set_visible(False)
+
+    fig_matrix.text(
+        0.5,
+        0.025,
+        "Giá trị trong ô là độ chính xác trung bình của 5 fold",
+        ha="center",
+        fontsize=10,
+        color="#555555",
+    )
+    fig_matrix.tight_layout(rect=(0.05, 0.06, 0.98, 0.96))
+    fig_matrix.savefig(output_dir / "cv_accuracy_matrix.png", dpi=180, bbox_inches="tight")
+    plt.close(fig_matrix)
 
 
 def main():

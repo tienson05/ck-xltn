@@ -1,0 +1,102 @@
+BÁO CÁO ĐÁNH GIÁ TẬP TEST
+================================
+
+Tập test: D:\CODING\nam4_HK1\XLTN\ck-xltn\Dataset_Train\Dataset_NhanDangTuRoiRac\test
+Số phát ngôn: 208
+Số dự đoán đúng: 204
+Accuracy tập test: 98.08%
+
+ĐÁNH GIÁ TÍNH ĐỘC LẬP
+------------------------
+Chưa chứng minh độc lập — phát hiện trùng file/tên WAV/speaker với tập train. Không dùng kết quả làm đánh giá độc lập.
+- Trùng file theo SHA-256: 208
+- Trùng tên stem WAV: 208
+- Speaker trùng train/test: Q, R, S, T
+
+CLASSIFICATION REPORT
+----------------------
+label                   precision     recall   f1-score    support
+------------------------------------------------------------------
+VC001 Chủ                   1.000      1.000      1.000          4
+VC002 Về                    1.000      1.000      1.000          4
+VC003 Vào                   1.000      1.000      1.000          4
+VC004 Tải                   1.000      0.750      0.857          4
+VC005 Đầu                   1.000      1.000      1.000          4
+VC006 Cuối                  0.800      1.000      0.889          4
+VC007 Kế                    1.000      1.000      1.000          4
+VC008 Trước                 1.000      1.000      1.000          4
+VC009 Dừng                  1.000      1.000      1.000          4
+VC010 Ngừng                 1.000      1.000      1.000          4
+VC011 Đọc                   1.000      1.000      1.000          4
+VC012 Tiếp                  1.000      1.000      1.000          4
+VC013 Lui                   1.000      1.000      1.000          4
+VC014 Tới                   0.800      1.000      0.889          4
+VC015 Tăng                  1.000      1.000      1.000          4
+VC016 To                    0.800      1.000      0.889          4
+VC017 Giảm                  1.000      1.000      1.000          4
+VC018 Nhỏ                   1.000      1.000      1.000          4
+VC019 Lại                   1.000      0.750      0.857          4
+VC020 Lặp                   0.800      1.000      0.889          4
+VC021 Nhanh                 1.000      1.000      1.000          4
+VC022 Chậm                  1.000      1.000      1.000          4
+VC023 Lưu                   1.000      1.000      1.000          4
+VC024 Xóa                   1.000      1.000      1.000          4
+VC025 Hủy                   1.000      0.750      0.857          4
+VC026 Chạy                  1.000      1.000      1.000          4
+VC027 Xong                  1.000      1.000      1.000          4
+VC028 Đúng                  1.000      1.000      1.000          4
+VC029 Sai                   1.000      1.000      1.000          4
+VC030 Giúp                  1.000      1.000      1.000          4
+VC031 Giờ                   1.000      1.000      1.000          4
+VC032 Ngày                  1.000      1.000      1.000          4
+VC033 Tươi                  1.000      1.000      1.000          4
+VC034 Có                    1.000      0.750      0.857          4
+VC035 Không                 1.000      1.000      1.000          4
+VC036 Mục                   1.000      1.000      1.000          4
+VC037 Bài                   1.000      1.000      1.000          4
+VC038 Một                   1.000      1.000      1.000          4
+VC039 Hai                   1.000      1.000      1.000          4
+VC040 Ba                    1.000      1.000      1.000          4
+VC041 Bốn                   1.000      1.000      1.000          4
+VC042 Năm                   1.000      1.000      1.000          4
+VC043 Sáu                   1.000      1.000      1.000          4
+VC044 Bảy                   1.000      1.000      1.000          4
+VC045 Tám                   1.000      1.000      1.000          4
+VC046 Chín                  1.000      1.000      1.000          4
+VC047 A                     1.000      1.000      1.000          4
+VC048 E                     1.000      1.000      1.000          4
+VC049 I                     1.000      1.000      1.000          4
+VC050 O                     1.000      1.000      1.000          4
+VC051 U                     1.000      1.000      1.000          4
+VC052 Thổ địa               1.000      1.000      1.000          4
+macro avg                   0.985      0.981      0.980        208
+weighted avg                0.985      0.981      0.980        208
+
+CÁC NHẦM LẪN THƯỜNG GẶP
+--------------------------
+- VC004 Tải → VC014 Tới: 1
+- VC019 Lại → VC020 Lặp: 1
+- VC025 Hủy → VC006 Cuối: 1
+- VC034 Có → VC016 To: 1
+
+SO VỚI CROSS-VALIDATION
+------------------------
+Accuracy speaker-grouped 5-fold OOF: 856/1040 = 82.31%
+Kết quả test chỉ khách quan khi tập test không chứa WAV hoặc speaker đã dùng để huấn luyện.
+
+VITERBI
+----------
+- Dataset_Train\Dataset_NhanDangTuRoiRac\test\Q\Q19.wav: dự đoán VC019 Lại; hình outputs\reports\test\viterbi\test_01_Q19_VC019.png
+- Dataset_Train\Dataset_NhanDangTuRoiRac\test\R\R39.wav: dự đoán VC039 Hai; hình outputs\reports\test\viterbi\test_02_R39_VC039.png
+- Dataset_Train\Dataset_NhanDangTuRoiRac\test\S\S31.wav: dự đoán VC031 Giờ; hình outputs\reports\test\viterbi\test_03_S31_VC031.png
+- Dataset_Train\Dataset_NhanDangTuRoiRac\test\T\T03.wav: dự đoán VC003 Vào; hình outputs\reports\test\viterbi\test_04_T03_VC003.png
+- Dataset_Train\Dataset_NhanDangTuRoiRac\test\T\T52.wav: dự đoán VC052 Thổ địa; hình outputs\reports\test\viterbi\test_05_T52_VC052.png
+
+ĐẦU RA
+----------
+- evaluation_csv: outputs\reports\test\evaluation_predictions.csv
+- confusion_matrix_csv: outputs\reports\test\confusion_matrix.csv
+- classification_report_csv: outputs\reports\test\classification_report.csv
+- frequent_confusions_csv: outputs\reports\test\frequent_confusions.csv
+- prediction_csv: outputs\reports\test\final_predictions.csv
+- confusion_matrix_png: outputs\reports\test\confusion_matrix.png

@@ -1,0 +1,18 @@
+{
+  "N_MFCC": 39,
+  "nStates": 11,
+  "nMixes": 1,
+  "accuracy_mean_percent": 82.30769230769232,
+  "accuracy_std_percent": 10.121305666877511,
+  "fold_accuracies_percent": [
+    84.13461538461539,
+    64.90384615384616,
+    83.65384615384616,
+    88.9423076923077,
+    89.90384615384616
+  ],
+  "folds": 5,
+  "seed": 42,
+  "selection_rule": "Highest mean 5-fold accuracy; ties broken by lower standard deviation, then fewer states, then fewer mixtures",
+  "validation_data": "Dataset_Train only; speaker-grouped folds"
+}

@@ -100,6 +100,9 @@ class SubmissionReportTests(unittest.TestCase):
                 encoding="utf-8"
             )
             self.assertIn("NOT TEST RESULTS", report_text)
+            self.assertTrue(
+                (report_dir / "validation_fold_accuracy.png").is_file()
+            )
 
 
 if __name__ == "__main__":

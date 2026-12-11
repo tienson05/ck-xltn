@@ -14,6 +14,7 @@ from src.audio_preprocessing import (
     FRAME_LENGTH_MS,
     FRAME_STEP_MS,
     PRE_EMPHASIS_COEFFICIENT,
+    SILENCE_PADDING_MS,
     SILENCE_THRESHOLD_DB,
     TARGET_SAMPLE_RATE,
 )
@@ -114,6 +115,7 @@ def train_word_models(
         "frame_step_ms": FRAME_STEP_MS,
         "pre_emphasis_coefficient": PRE_EMPHASIS_COEFFICIENT,
         "silence_threshold_db": SILENCE_THRESHOLD_DB,
+        "silence_padding_ms": SILENCE_PADDING_MS,
         "n_states": n_states,
         "n_mixes": n_mixes,
         "covariance_type": "diagonal",

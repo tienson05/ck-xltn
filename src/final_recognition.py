@@ -8,7 +8,42 @@ from pathlib import Path
 import numpy as np
 
 from src import preprocessing
+from src.audio_preprocessing import (
+    FRAME_LENGTH_MS,
+    FRAME_STEP_MS,
+    PRE_EMPHASIS_COEFFICIENT,
+    SILENCE_PADDING_MS,
+    SILENCE_THRESHOLD_DB,
+    TARGET_SAMPLE_RATE,
+)
 from src.final_training import DEFAULT_FINAL_MODEL_DIR, load_final_models
+
+
+def _validate_feature_pipeline(config):
+    """Prevent inference with models trained using a different audio pipeline."""
+    expected = {
+        "type": "13 MFCC + 13 Delta + 13 Delta-Delta",
+        "sample_rate_hz": TARGET_SAMPLE_RATE,
+        "frame_length_ms": FRAME_LENGTH_MS,
+        "frame_step_ms": FRAME_STEP_MS,
+        "pre_emphasis_coefficient": PRE_EMPHASIS_COEFFICIENT,
+        "silence_trim_threshold_db": SILENCE_THRESHOLD_DB,
+        "silence_padding_ms": SILENCE_PADDING_MS,
+    }
+    actual = config.get("feature_config")
+    if not isinstance(actual, dict):
+        raise ValueError("Final model is missing feature pipeline metadata")
+    mismatches = {
+        key: (actual.get(key), value)
+        for key, value in expected.items()
+        if actual.get(key) != value
+    }
+    if mismatches:
+        details = ", ".join(
+            f"{key}: model={model_value!r}, current={current_value!r}"
+            for key, (model_value, current_value) in mismatches.items()
+        )
+        raise ValueError(f"Model and inference feature pipelines differ ({details})")
 
 
 def collect_wav_files(input_path):
@@ -43,6 +78,7 @@ def recognize_wav_files(
     models, labels, config = load_final_models(
         model_dir, expected_model_count=expected_model_count
     )
+    _validate_feature_pipeline(config)
     feature_count = config.get("N_MFCC")
     if feature_count != preprocessing.N_MFCC:
         raise ValueError(

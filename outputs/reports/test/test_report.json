@@ -1,0 +1,571 @@
+{
+  "test_directory": "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test",
+  "utterances": 208,
+  "correct": 204,
+  "accuracy_percent": 98.07692307692308,
+  "independence_status": "Chưa chứng minh độc lập — phát hiện trùng file/tên WAV/speaker với tập train. Không dùng kết quả làm đánh giá độc lập.",
+  "overlap": {
+    "test_files": 208,
+    "train_files": 1040,
+    "stem_overlap_count": 208,
+    "stem_overlap_examples": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "Q14",
+      "Q15",
+      "Q16",
+      "Q17",
+      "Q18",
+      "Q19",
+      "Q20"
+    ],
+    "exact_duplicate_count": 208,
+    "exact_duplicate_examples": [
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q01.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q01.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q02.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q02.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q03.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q03.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q04.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q04.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q05.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q05.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q06.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q06.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q07.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q07.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q08.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q08.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q09.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q09.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q10.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q10.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q11.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q11.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q12.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q12.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q13.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q13.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q14.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q14.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q15.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q15.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q16.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q16.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q17.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q17.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q18.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q18.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q19.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q19.wav"
+      ],
+      [
+        "D:\\CODING\\nam4_HK1\\XLTN\\ck-xltn\\Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q20.wav",
+        "Dataset_Train\\Dataset_NhanDangTuRoiRac\\train\\Q\\Q20.wav"
+      ]
+    ],
+    "test_speakers": [
+      "Q",
+      "R",
+      "S",
+      "T"
+    ],
+    "train_speakers": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T"
+    ],
+    "speaker_overlap": [
+      "Q",
+      "R",
+      "S",
+      "T"
+    ]
+  },
+  "oof_accuracy_percent": 82.30769230769232,
+  "oof_correct": 856,
+  "oof_total": 1040,
+  "classification_report": {
+    "VC001 Chủ": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC002 Về": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC003 Vào": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC004 Tải": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "VC005 Đầu": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC006 Cuối": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1-score": 0.8888888888888888,
+      "support": 4.0
+    },
+    "VC007 Kế": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC008 Trước": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC009 Dừng": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC010 Ngừng": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC011 Đọc": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC012 Tiếp": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC013 Lui": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC014 Tới": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1-score": 0.8888888888888888,
+      "support": 4.0
+    },
+    "VC015 Tăng": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC016 To": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1-score": 0.8888888888888888,
+      "support": 4.0
+    },
+    "VC017 Giảm": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC018 Nhỏ": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC019 Lại": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "VC020 Lặp": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1-score": 0.8888888888888888,
+      "support": 4.0
+    },
+    "VC021 Nhanh": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC022 Chậm": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC023 Lưu": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC024 Xóa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC025 Hủy": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "VC026 Chạy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC027 Xong": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC028 Đúng": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC029 Sai": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC030 Giúp": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC031 Giờ": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC032 Ngày": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC033 Tươi": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC034 Có": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "VC035 Không": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC036 Mục": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC037 Bài": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC038 Một": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC039 Hai": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC040 Ba": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC041 Bốn": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC042 Năm": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC043 Sáu": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC044 Bảy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC045 Tám": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC046 Chín": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC047 A": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC048 E": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC049 I": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC050 O": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC051 U": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "VC052 Thổ địa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "accuracy": 0.9807692307692307,
+    "macro avg": {
+      "precision": 0.9846153846153847,
+      "recall": 0.9807692307692307,
+      "f1-score": 0.9804639804639805,
+      "support": 208.0
+    },
+    "weighted avg": {
+      "precision": 0.9846153846153847,
+      "recall": 0.9807692307692307,
+      "f1-score": 0.9804639804639805,
+      "support": 208.0
+    }
+  },
+  "most_confused_pairs": [
+    {
+      "true_label_id": "VC004",
+      "true_label": "Tải",
+      "predicted_label_id": "VC014",
+      "predicted_label": "Tới",
+      "count": 1
+    },
+    {
+      "true_label_id": "VC019",
+      "true_label": "Lại",
+      "predicted_label_id": "VC020",
+      "predicted_label": "Lặp",
+      "count": 1
+    },
+    {
+      "true_label_id": "VC025",
+      "true_label": "Hủy",
+      "predicted_label_id": "VC006",
+      "predicted_label": "Cuối",
+      "count": 1
+    },
+    {
+      "true_label_id": "VC034",
+      "true_label": "Có",
+      "predicted_label_id": "VC016",
+      "predicted_label": "To",
+      "count": 1
+    }
+  ],
+  "viterbi_samples": [
+    {
+      "file": "Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\Q\\Q19.wav",
+      "true_label_id": "VC019",
+      "true_label": "Lại",
+      "predicted_label_id": "VC019",
+      "predicted_label": "Lại",
+      "path_log_probability": -1378.053352442507,
+      "png_path": "outputs\\reports\\test\\viterbi\\test_01_Q19_VC019.png",
+      "csv_path": "outputs\\reports\\test\\viterbi\\test_01_Q19_VC019.csv"
+    },
+    {
+      "file": "Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\R\\R39.wav",
+      "true_label_id": "VC039",
+      "true_label": "Hai",
+      "predicted_label_id": "VC039",
+      "predicted_label": "Hai",
+      "path_log_probability": -868.6463435880037,
+      "png_path": "outputs\\reports\\test\\viterbi\\test_02_R39_VC039.png",
+      "csv_path": "outputs\\reports\\test\\viterbi\\test_02_R39_VC039.csv"
+    },
+    {
+      "file": "Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\S\\S31.wav",
+      "true_label_id": "VC031",
+      "true_label": "Giờ",
+      "predicted_label_id": "VC031",
+      "predicted_label": "Giờ",
+      "path_log_probability": -1009.9869115797421,
+      "png_path": "outputs\\reports\\test\\viterbi\\test_03_S31_VC031.png",
+      "csv_path": "outputs\\reports\\test\\viterbi\\test_03_S31_VC031.csv"
+    },
+    {
+      "file": "Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\T\\T03.wav",
+      "true_label_id": "VC003",
+      "true_label": "Vào",
+      "predicted_label_id": "VC003",
+      "predicted_label": "Vào",
+      "path_log_probability": -1004.8654426159318,
+      "png_path": "outputs\\reports\\test\\viterbi\\test_04_T03_VC003.png",
+      "csv_path": "outputs\\reports\\test\\viterbi\\test_04_T03_VC003.csv"
+    },
+    {
+      "file": "Dataset_Train\\Dataset_NhanDangTuRoiRac\\test\\T\\T52.wav",
+      "true_label_id": "VC052",
+      "true_label": "Thổ địa",
+      "predicted_label_id": "VC052",
+      "predicted_label": "Thổ địa",
+      "path_log_probability": -1396.6140068607492,
+      "png_path": "outputs\\reports\\test\\viterbi\\test_05_T52_VC052.png",
+      "csv_path": "outputs\\reports\\test\\viterbi\\test_05_T52_VC052.csv"
+    }
+  ],
+  "outputs": {
+    "evaluation_csv": "outputs\\reports\\test\\evaluation_predictions.csv",
+    "confusion_matrix_csv": "outputs\\reports\\test\\confusion_matrix.csv",
+    "classification_report_csv": "outputs\\reports\\test\\classification_report.csv",
+    "frequent_confusions_csv": "outputs\\reports\\test\\frequent_confusions.csv",
+    "prediction_csv": "outputs\\reports\\test\\final_predictions.csv",
+    "confusion_matrix_png": "outputs\\reports\\test\\confusion_matrix.png"
+  }
+}
